@@ -3,7 +3,7 @@ name = "flatppl-testsuite"
 version = "0.0.0"
 description = "Test FlatPPL engines against corpora of converted foreign models (HS3 is the first corpus)."
 channels = ["conda-forge"]
-platforms = ["osx-arm64", "linux-64"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
 
 # ---------------------------------------------------------------------------
 # Base environment: the Python runner, the rust converter toolchain, and Node
@@ -152,6 +152,9 @@ enzyme-ad = { url = "https://github.com/BJMCox/Enzyme-JAX/releases/download/flat
 
 [feature.stablehlo.target.linux-64.pypi-dependencies]
 enzyme-ad = { url = "https://github.com/BJMCox/Enzyme-JAX/releases/download/flatppl-alpha.23/enzyme_ad-0.0.15%2Bflatppl.23-cp315-cp315-manylinux_2_28_x86_64.whl#sha256=5de8cc121541b79d5a7ed3a49f2cce7ff79e18b23fdc7d1f10283c5f5d31e691" }
+
+[feature.stablehlo.target.linux-aarch64.pypi-dependencies]
+enzyme-ad = { url = "https://github.com/BJMCox/Enzyme-JAX/releases/download/flatppl-alpha.23/enzyme_ad-0.0.15%2Bflatppl.23-cp315-cp315-manylinux_2_28_aarch64.whl#sha256=1fc380bc857945e226e5f1cd22fa9832771501e73241ffde03741d6e3533476e" }
 
 # The stablehlo-feature tasks live here (the `stablehlo` env is
 # no-default-feature, so the base `[tasks]` are not in scope). Point
