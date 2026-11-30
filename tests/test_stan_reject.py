@@ -48,6 +48,8 @@ model {
   if (which == 4) reject("custom rejection");
   if (which == 5) target += normal_lpdf(y | 0, sigma);
   if (which == 6) target += normal_lpdf(y | 0, s);
+  if (which == 7) reject("FlatPPL regression argument beta must be finite");
+  if (which == 8) reject("FlatPPL regression argument beta must be finite eventually");
 }
 """
 
@@ -73,6 +75,10 @@ CASES = [
     ("value match", dict(which=1, y=1.5), RAYLEIGH_15, "passed", ""),
     ("finite wrong value", dict(which=1, y=1.5), RAYLEIGH_15 + 1e-6, "failed", NUMERIC_MISMATCH),
     ("value at an error record", dict(which=1, y=1.5), OUTSIDE, "failed", NUMERIC_MISMATCH),
+    ("regression domain at its error record", dict(which=7), OUTSIDE, "passed", STAN_REJECTED),
+    ("regression domain at -inf", dict(which=7), "-inf", "failed", UNSCOREABLE),
+    ("regression domain at a finite value", dict(which=7), 0.0, "failed", UNSCOREABLE),
+    ("other tagged rejection", dict(which=8), OUTSIDE, "failed", UNSCOREABLE),
 ]
 
 
@@ -105,6 +111,27 @@ def test_stan_rejection_rule(runner, case, point, expected, status, tag):
         assert result.message.startswith("rejected (")
     if expected == {"error": "other"}:
         assert "'other'" in result.message, result.message
+
+
+@pytest.mark.parametrize("values", [["inf", "-inf", "nan"], [math.inf, -math.inf, math.nan]])
+@pytest.mark.parametrize("boundary", ["data", "parameters"])
+def test_nested_nonfinite_stan_json(runner, values, boundary):
+    program = """data { vector[3] d; }
+parameters { matrix[1, 3] v; }
+model {
+  if (!(is_inf(d[1]) && d[1] > 0 && is_inf(d[2]) && d[2] < 0 && is_nan(d[3])
+        && is_inf(v[1, 1]) && v[1, 1] > 0 && is_inf(v[1, 2]) && v[1, 2] < 0
+        && is_nan(v[1, 3]))) target += 1;
+}
+"""
+    # Exercise each boundary independently through the real JSON reader.
+    canonical = ["Inf", "-Inf", "NaN"]
+    routes = ({"v": ("v", None)}, {"d": "d"} if boundary == "data" else {})
+    point = {"d": values, "v": [canonical if boundary == "data" else values]}
+    [result] = runner._score_points("nonfinite", "logdensity", program,
+                                    {"d": canonical}, routes, [point], [0.0],
+                                    {"atol": 0, "rtol": 0})
+    assert result.status == "passed", result.message
 
 
 # Each Stan Math message form measured on BridgeStan 2.9.0, with the class the

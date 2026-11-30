@@ -88,6 +88,9 @@ LAW_REJECTION = re.compile(
     r"(?: is (?!nan,)[^,]+, but must be | is not (?:a valid|positive definite|symmetric))"
 )
 INDEX_REJECTION = re.compile(r"index -?\d+ out of range; expecting index to be between")
+REGRESSION_REJECTION = re.compile(
+    r"Exception: FlatPPL regression argument [a-z][a-z0-9_]* must be finite(?: \(in |$)"
+)
 # Frozen value -> the rejection class that meets it. The error texts are the
 # StableHLO runtime statuses the corpora freeze.
 _REJECTIONS = {
@@ -184,11 +187,17 @@ def compile_stan(code: str) -> Path:
 
 
 def _stan_value(v):
-    """Stan JSON has no booleans."""
+    """Encode booleans and frozen nonfinite values in Stan JSON spelling."""
     if isinstance(v, bool):
         return int(v)
+    if isinstance(v, dict):
+        return {k: _stan_value(x) for k, x in v.items()}
     if isinstance(v, list):
         return [_stan_value(x) for x in v]
+    if isinstance(v, str):
+        return {"inf": "Inf", "-inf": "-Inf", "nan": "NaN"}.get(v, v)
+    if isinstance(v, float) and not math.isfinite(v):
+        return "NaN" if math.isnan(v) else ("Inf" if v > 0 else "-Inf")
     return v
 
 
@@ -289,13 +298,15 @@ def _score_points(tid: str, check: str, code: str, data: dict, routes, points: l
         error = raw.get("error") if isinstance(raw, dict) else None
         want = None if error is not None else parse_expected(raw)
         try:
-            point_data = {**data, **{n: _stan_value(pt[k]) for n, k in as_data.items()}}
-            constrained = {s: _stan_value(_project(pt[k], ix)) for s, (k, ix) in params.items()}
-            data_json = json.dumps(point_data)
+            point_data = {**data, **{n: pt[k] for n, k in as_data.items()}}
+            constrained = {s: _project(pt[k], ix) for s, (k, ix) in params.items()}
+            data_json = json.dumps(_stan_value(point_data), allow_nan=False)
             if data_json not in models:
                 models[data_json] = bridgestan.StanModel(str(so), data_json)
             model = models[data_json]
-            theta = model.param_unconstrain_json(json.dumps(constrained))
+            theta = model.param_unconstrain_json(
+                json.dumps(_stan_value(constrained), allow_nan=False)
+            )
         except Exception as e:  # a data or constraint error of the emitted program
             results.append(CheckResult(tid, cid, "failed", UNSCOREABLE, f"point {pt}: {e}"))
             continue
@@ -331,6 +342,9 @@ def _rejection(tid: str, cid: str, pt: dict, message: str, want: float | None,
         return CheckResult(tid, cid, "failed", UNSCOREABLE,
                            f"point {pt}: no Stan rejection class meets the frozen error "
                            f"{error!r}; Stan raised: {message}")
+    if key == "outside its declared value set" and REGRESSION_REJECTION.search(message):
+        return CheckResult(tid, cid, "passed", STAN_REJECTED,
+                           f"rejected (regression domain): {message}")
     name, pattern = _REJECTIONS[key]
     if pattern.search(message):
         return CheckResult(tid, cid, "passed", STAN_REJECTED, f"rejected ({name}): {message}")
