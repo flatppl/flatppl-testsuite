@@ -34,13 +34,13 @@ EXPECTED_COUNTS = {
     "posteriordb": 118,
     "pyhf": 173,
     "pyhf-rejects": 29,
-    "regression": 10,
+    "regression": 15,
     "sample": 2,
     "stablehlo": 97,
     "stablehlo-gradient": 59,
     "stablehlo-sample": 42,
 }
-EXPECTED_TOTAL = 739
+EXPECTED_TOTAL = 744
 
 # corpus -> the engine set EVERY dir in it must declare.
 #
@@ -170,11 +170,14 @@ ENGINE_OVERRIDES = {
     "fragment/special_functions_erfc_tail": {"det-js"},
     # Chain sampling on StableHLO is checked by stablehlo-sample/markovchain_ar1.
     "sample/markovchain_ar1": {"det-js"},
+    # f32 is a StableHLO precision only.
+    "regression/glm_link_overflow_poisson_f32": {"stablehlo"},
+    "regression/glm_link_overflow_cpoisson_f32": {"stablehlo"},
 }
 
 # Total (dir, engine) pairs the harness must collect -- the number that actually
 # determines how many cases run.
-EXPECTED_CASES = 1027
+EXPECTED_CASES = 1038
 
 # The rosters whose individual membership the legacy gates pinned by name.
 EXPECTED_EXAMPLES = {

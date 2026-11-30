@@ -1,0 +1,2 @@
+inputs = (mu, s)
+outputs = logdensityof(iid(Normal(mu, s), 4), [1.0e300, -1.0e300, 5.0e299, 1.0])

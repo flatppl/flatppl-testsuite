@@ -1,0 +1,2 @@
+inputs = eta
+outputs = logdensityof(Poisson.(exp.(eta)), [0, 5, 100])

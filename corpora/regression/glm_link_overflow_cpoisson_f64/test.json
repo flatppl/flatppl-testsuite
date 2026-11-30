@@ -1,0 +1,103 @@
+{
+  "test_type": "logdensity",
+  "engines": [
+    "stablehlo",
+    "det-js",
+    "js"
+  ],
+  "inputs": [
+    "eta"
+  ],
+  "points": [
+    {
+      "eta": [
+        0.1,
+        -0.2,
+        0.3
+      ]
+    },
+    {
+      "eta": [
+        710.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        710.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        0.0,
+        710.0
+      ]
+    },
+    {
+      "eta": [
+        800.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        800.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        0.0,
+        800.0
+      ]
+    },
+    {
+      "eta": [
+        "inf",
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        "inf",
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        0.0,
+        "inf"
+      ]
+    }
+  ],
+  "oracle": "mpmath at 50 digits, rounded to f64. Where exp(eta) overflows the exact value is below the f64 range, so it rounds to -inf.",
+  "expected": [
+    -343.77569809415024,
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf"
+  ],
+  "tolerance": {
+    "atol": 1e-11,
+    "rtol": 1e-14
+  },
+  "precisions": [
+    "f64"
+  ]
+}

@@ -1,0 +1,8 @@
+%%%
+A log-linked Poisson law Poisson.(exp.(eta)) scores each cell as y eta - exp(eta) - lgamma(y + 1). Once exp(eta)
+overflows (f64: eta > 709.78) the exact log density is below the f64 range and rounds to -inf; at eta = +inf the
+rate is infinite and the log density is -inf. The counts cover y = 0, a count below 64 and a count of 64 or more, and each
+point overflows one cell at a time.
+%%%
+flatppl_compat = "0.1"
+eta = elementof(cartpow(reals, 3))

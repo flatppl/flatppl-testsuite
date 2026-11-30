@@ -1,0 +1,98 @@
+{
+  "test_type": "logdensity",
+  "engines": [
+    "stablehlo"
+  ],
+  "inputs": [
+    "eta"
+  ],
+  "points": [
+    {
+      "eta": [
+        0.1,
+        -0.2,
+        0.3
+      ]
+    },
+    {
+      "eta": [
+        89.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        89.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        0.0,
+        89.0
+      ]
+    },
+    {
+      "eta": [
+        800.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        800.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        0.0,
+        800.0
+      ]
+    },
+    {
+      "eta": [
+        "inf",
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        "inf",
+        0.0
+      ]
+    },
+    {
+      "eta": [
+        0.0,
+        0.0,
+        "inf"
+      ]
+    }
+  ],
+  "oracle": "mpmath at 50 digits, rounded to f64; a value beyond the f32 range rounds to -inf in the f32 executor. Where exp(eta) overflows the exact value is below the f64 range, so it rounds to -inf.",
+  "expected": [
+    -343.77569809415024,
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf"
+  ],
+  "tolerance": {
+    "value_atol_f32": 0.0001,
+    "value_rtol_f32": 1e-06
+  }
+}
