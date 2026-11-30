@@ -188,6 +188,8 @@ pytest = ">=8"
 bridgestan = "==2.9.0"
 
 [feature.bridge.tasks]
+# Required small compile, score, and full-gradient gate against independent math.
+stan-execution = "python -m pytest tests/test_stan_execution.py tests/test_stan_reject.py tests/test_stan_outputs.py -q -m stan_only"
 # The Stan emitter's round trip: `flatppl stan` on every posteriorDB case,
 # scored by BridgeStan against the frozen `expected`. FLATPPL_BIN must be a
 # binary built with `--features stan`.
