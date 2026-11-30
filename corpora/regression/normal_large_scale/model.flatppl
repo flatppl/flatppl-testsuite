@@ -1,0 +1,8 @@
+%%%
+An iid Normal law at a scale of 1e300. The log density is the sum of -z^2/2 - log(sigma) - log(2 pi)/2 with
+z = (y - mu)/sigma, which stays in range. A score formed as -(y - mu)^2 / (2 sigma^2) multiplies -0 by inf there
+and gives nan.
+%%%
+flatppl_compat = "0.1"
+mu = elementof(reals)
+s = elementof(posreals)
