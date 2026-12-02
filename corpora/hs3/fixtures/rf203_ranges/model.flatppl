@@ -1,5 +1,3 @@
-# AUTOMATICALLY GENERATED - do not edit
-
 flatppl_compat = "0.1"
 f = elementof(reals)
 mx = elementof(reals)
@@ -7,7 +5,7 @@ a = elementof(reals)
 % HS3 mixture_dist → normalize(superpose(weighted(coeff, summand)…))
 model = normalize(superpose(weighted(f, gx), weighted(1.0 - f, px)))
 % observable: x
-gx = Normal(mu = mx, sigma = 1.0)
+gx = normalize(truncate(Normal(mu = mx, sigma = 1.0), interval(-10.0, 10.0)))
 %%%
 HS3 polynomial_dist → normalize(weighted(functionof(polynomial(coefficients)), Lebesgue(reals)))
 observable: x

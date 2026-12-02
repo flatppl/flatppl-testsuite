@@ -1,0 +1,71 @@
+{
+  "metadata": {"hs3_version": "0.3"},
+  "distributions": [
+    {
+      "name": "left_array",
+      "type": "array_dist",
+      "component_type": "gaussian_dist",
+      "default_parameters": {"sigma": 1},
+      "components": [
+        {"x": "shared", "mean": "mu"},
+        {"x": "left_axis", "mean": "mu"}
+      ]
+    },
+    {
+      "name": "right_array",
+      "type": "array_dist",
+      "component_type": "gaussian_dist",
+      "components": [
+        {"x": "right_axis", "mean": "mu", "sigma": 2},
+        {"x": "shared", "mean": "mu", "sigma": 1}
+      ]
+    },
+    {
+      "name": "channels",
+      "type": "combined_dist",
+      "columns": ["channel"],
+      "components": [
+        {"key": ["left"], "dist": "left_array"},
+        {"key": ["right"], "dist": "right_array"}
+      ]
+    }
+  ],
+  "data": [
+    {
+      "name": "left_data",
+      "type": "unbinned",
+      "axes": [{"name": "shared"}, {"name": "left_axis"}],
+      "entries": [[0.25, 0.5]]
+    },
+    {
+      "name": "right_data",
+      "type": "unbinned",
+      "axes": [{"name": "shared"}, {"name": "right_axis"}],
+      "entries": [[0.25, -2]]
+    },
+    {
+      "name": "observed",
+      "type": "combined",
+      "columns": ["channel"],
+      "components": [
+        {"key": ["right"], "dataset": "right_data"},
+        {"key": ["left"], "dataset": "left_data"}
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "default_domain",
+      "type": "product_domain",
+      "axes": [{"name": "channel", "categories": ["left", "right"]}, {"name": "mu"}]
+    }
+  ],
+  "likelihoods": [
+    {"name": "joint_constraint", "distributions": ["channels"], "data": ["observed"]},
+    {
+      "name": "independent_pairs",
+      "distributions": ["left_array", "right_array"],
+      "data": ["left_data", "right_data"]
+    }
+  ]
+}

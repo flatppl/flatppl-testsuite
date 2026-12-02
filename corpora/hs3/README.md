@@ -17,10 +17,12 @@ library `src/flatppl_testsuite/suites/hs3_import.py` (`score_scan`/`score_points
 | `fixtures/<id>/` | One vendored HS3 model: `hs3.json` (input), `metadata.json` (provenance), `model.flatppl` (golden conversion, asserted against live converter output by `tests/core/test_hs3_assemble.py` — the runner's `fixture` arm reads only `hs3.json`, so that test is the ONLY thing that catches a stale golden), `test.json` (`fixture_kind: "fixture"`; `static_integrity`/`structure_import`/`twice_delta_nll_scan` checks, the last carrying the frozen ROOT `expected` vector). |
 | `conversions/<model>/` | Three HS3-paper Appendix A models (`gaussian`, `product`, `histfactory`): `<model>.hs3.json`, `<model>.flatppl`, `<model>_root.py`, `test.json` (`fixture_kind: "conversion"`; one `twice_delta_nll_points` check with the frozen ROOT `expected` vector). See `conversions/README.md`. |
 | `conversions/gen_expected.py` | Regenerates every `conversions/<model>/test.json`'s frozen ROOT vector from the live ROOT/RooFit oracle (needs the `root` pixi env — `unified/regen.py` deliberately does not reproduce this offline). |
+| [`v03/`](v03/README.md) | HS3 0.3 workspaces. The unified runner freshly converts each workspace and scores its named likelihoods against absolute log-densities from RooFit or closed-form calculations. |
+| [`official/`](official/README.md) | All 19 original HS3TestSuite fixtures at a pinned upstream revision. The pytest gate checks fresh conversions and the published scans with their original tolerances. |
 | `ATTRIBUTION.md` | Source, commit, license, and the deliberate `rf103` deviation. **Read this before editing any fixture.** |
 
-`tests/test_unified.py` discovers every directory here automatically; there is no
-per-corpus gate script, manifest, or comparison-table script anymore.
+`tests/test_unified.py` discovers the directories with `test.json`.
+`tests/core/test_hs3_official.py` reads the pinned official manifest.
 
 ## Refusal pins
 
@@ -69,25 +71,15 @@ closed-form mass rule; `totalmass` is not FlatPDL
 
 The conditional lowering is
 `normalize(logweighted(<lambda over the observable record>, Lebesgue(...)))`.
-FlatPDL has no numeric `totalmass`, so there is no closed-form mass rule to
-reach for and the determiniser is right to refuse. These rows are therefore
-**permanent** refusals, not pending ones: do not read them as work queued
-behind a capability. Their frozen `expected` vectors stay real ROOT values so
-the rows remain honest and would start comparing numbers if the fragment ever
-grew a mass rule, but nothing is scheduled to make that happen.
+The default FlatPDL path requires a closed-form mass rule. The official gate
+enables numerical integration for these scans and retains the published ROOT
+values.
 
 `static_integrity` and `structure_import` pass on all four and are what they
 gate.
 
-rf305 used to refuse one level further out, with a different message, and that
-one WAS the harness's own defect rather than a property of the model:
-`assemble` consulted the prenormalized notion once for the whole product, so a
-`joint(...)` head made it re-wrap every factor. rf305 is
-`joint(y = gaussy, x = gaussx)` with `gaussy` a raw `Normal` and `gaussx` the
-conditional lowering, already `normalize`-headed; wrapping `gaussx` put a
-`normalize` node under a `truncate` over a multivariate base, and the resulting
-`builtin_touniform` message masked the real blocker. `assemble` now consults
-the notion per factor, so rf305 reports the same refusal as its three siblings.
+The converter emits the `rf305` product as a jointly normalized density.
+The official gate compares its score using the whole observation record.
 
 **Do not read a green scan row here as agreement without checking what was
 observed.** These are 2-D conditional models and the converter emits a density
@@ -110,8 +102,7 @@ pixi run -e root python corpora/hs3/conversions/gen_expected.py  # refreeze the 
 
 ## Vendored vs upstream
 
-The vendored set is only the fixtures the harness converts **and** scores end to
-end (`rf101_basics`, `rf103_interprfuncs`). To run against the full upstream suite
-instead, set `HS3SUITE` to an HS3TestSuite checkout. The `rf103` `test.json`'s
-frozen `expected` is an intentional split/loosened variant that lives only here —
-see `ATTRIBUTION.md` for why.
+The compatibility fixtures in `fixtures/` retain their existing expectations.
+The `rf103` `test.json` contains an intentional split/loosened variant described
+in `ATTRIBUTION.md`. The [official gate](official/README.md) uses the upstream
+inputs and expectations verbatim.

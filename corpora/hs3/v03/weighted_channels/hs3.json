@@ -1,0 +1,61 @@
+{
+  "metadata": {"hs3_version": "0.3"},
+  "distributions": [
+    {"name": "x_shape", "type": "gaussian_dist", "x": "x", "mean": "mu", "sigma": 1},
+    {"name": "y_shape", "type": "gaussian_dist", "x": "y", "mean": 0, "sigma": 1},
+    {"name": "x_events", "type": "rate_extended_dist", "rate": "nu", "dist": "x_shape"},
+    {"name": "y_events", "type": "rate_extended_dist", "rate": "nu", "dist": "y_shape"},
+    {"name": "count", "type": "poisson_dist", "x": "n", "mean": "nu"},
+    {
+      "name": "channels",
+      "type": "combined_dist",
+      "columns": ["channel"],
+      "components": [
+        {"key": ["weighted"], "dist": "x_events"},
+        {"key": ["optional"], "dist": "y_events"}
+      ]
+    }
+  ],
+  "data": [
+    {
+      "name": "weighted_events",
+      "type": "unbinned",
+      "axes": [{"name": "x"}],
+      "entries": [[-0.5], [2], [1]],
+      "weights": [1.25, 0, 0.5]
+    },
+    {"name": "zero_events", "type": "unbinned", "axes": [{"name": "y"}], "entries": []},
+    {
+      "name": "with_zero",
+      "type": "combined",
+      "columns": ["channel"],
+      "components": [
+        {"key": ["optional"], "dataset": "zero_events"},
+        {"key": ["weighted"], "dataset": "weighted_events"}
+      ]
+    },
+    {
+      "name": "without_optional",
+      "type": "combined",
+      "columns": ["channel"],
+      "components": [{"key": ["weighted"], "dataset": "weighted_events"}]
+    }
+  ],
+  "domains": [
+    {
+      "name": "default_domain",
+      "type": "product_domain",
+      "axes": [
+        {"name": "channel", "categories": ["weighted", "optional"]},
+        {"name": "nu", "min": 0},
+        {"name": "mu"}
+      ]
+    }
+  ],
+  "likelihoods": [
+    {"name": "present_zero", "distributions": ["channels"], "data": ["with_zero"]},
+    {"name": "absent", "distributions": ["channels"], "data": ["without_optional"]},
+    {"name": "inline_zero", "distributions": ["count"], "data": [0]},
+    {"name": "unobserved", "distributions": ["count"], "data": null}
+  ]
+}

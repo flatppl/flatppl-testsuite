@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "hs3_version": "0.3"
+  },
+  "distributions": [
+    {
+      "name": "channel",
+      "type": "histfactory_dist",
+      "axes": [
+        {
+          "name": "x",
+          "min": 0,
+          "max": 1,
+          "nbins": 1
+        }
+      ],
+      "samples": [
+        {
+          "name": "signal",
+          "data": {
+            "contents": [
+              5
+            ]
+          },
+          "modifiers": [
+            {
+              "type": "normfactor",
+              "name": "strength",
+              "parameters": [
+                "mu"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "name": "obs_low",
+      "type": "binned",
+      "axes": [
+        {
+          "name": "x",
+          "min": 0,
+          "max": 1,
+          "nbins": 1
+        }
+      ],
+      "contents": [
+        2
+      ]
+    },
+    {
+      "name": "obs_high",
+      "type": "binned",
+      "axes": [
+        {
+          "name": "x",
+          "min": 0,
+          "max": 1,
+          "nbins": 1
+        }
+      ],
+      "contents": [
+        10
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "default_domain",
+      "type": "product_domain",
+      "axes": [
+        {
+          "name": "mu",
+          "min": 0,
+          "max": 4
+        }
+      ]
+    }
+  ],
+  "parameter_points": [
+    {
+      "name": "default_values",
+      "parameters": [
+        {
+          "name": "mu",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "likelihoods": [
+    {
+      "name": "low",
+      "distributions": [
+        "channel"
+      ],
+      "data": [
+        "obs_low"
+      ]
+    },
+    {
+      "name": "high",
+      "distributions": [
+        "channel"
+      ],
+      "data": [
+        "obs_high"
+      ]
+    }
+  ],
+  "analyses": [
+    {
+      "name": "low_fit",
+      "likelihood": "low",
+      "domains": [
+        "default_domain"
+      ],
+      "parameters_of_interest": [
+        "mu"
+      ],
+      "init": "default_values"
+    },
+    {
+      "name": "high_fit",
+      "likelihood": "high",
+      "domains": [
+        "default_domain"
+      ],
+      "parameters_of_interest": [
+        "mu"
+      ],
+      "init": "default_values"
+    }
+  ]
+}

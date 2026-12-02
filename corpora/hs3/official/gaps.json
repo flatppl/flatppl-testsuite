@@ -1,0 +1,37 @@
+{
+  "rf103_interprfuncs/twice_delta_nll_scan": {
+    "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
+  },
+  "rf208_convolution_fft3/structure_import": {
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
+    "reason": "FFT convolution is unsupported"
+  },
+  "rf208_convolution_fft3/twice_delta_nll_scan": {
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
+    "reason": "FFT convolution is unsupported"
+  },
+  "rf209_anaconv/structure_import": {
+    "diagnostic": "distribution name `gm1_conv_exp(-@0/@1)_dt_tau_[decay_gm1]` contains `(`",
+    "reason": "the upstream RooFit xfail fixture contains an invalid FlatPPL binding name"
+  },
+  "rf210_angularconv/structure_import": {
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
+    "reason": "FFT convolution is unsupported"
+  },
+  "rf210_angularconv/twice_delta_nll_scan": {
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
+    "reason": "FFT convolution is unsupported"
+  },
+  "rf301_composition/twice_delta_nll_scan": {
+    "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
+  },
+  "rf302_utilfuncs/twice_delta_nll_scan": {
+    "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
+  },
+  "rf309_ndimplot/twice_delta_nll_scan": {
+    "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
+  },
+  "rf703_effpdfprod/twice_delta_nll_scan": {
+    "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
+  }
+}

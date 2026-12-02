@@ -1,0 +1,16 @@
+{
+  "test_type": "convert",
+  "engines": ["det-js"],
+  "fixture_kind": "hs3_points",
+  "checks": [
+    {
+      "id": "L",
+      "kind": "logpdf_points",
+      "binding": "L",
+      "points": [{"mu": 0.0}, {"mu": 0.5}, {"mu": 1.5}],
+      "expected": [0.12467379365739878, 0.009727800490949581, -0.2802560510480462],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0},
+      "roofit": {"pdf": "g", "data": "events"}
+    }
+  ]
+}

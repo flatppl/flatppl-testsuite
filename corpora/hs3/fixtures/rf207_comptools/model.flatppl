@@ -1,5 +1,3 @@
-# AUTOMATICALLY GENERATED - do not edit
-
 flatppl_compat = "0.1"
 bkgfrac = elementof(reals)
 bkg1frac = elementof(reals)
@@ -18,29 +16,32 @@ model = normalize(superpose(weighted(bkgfrac, bkg), weighted(1.0 - bkgfrac, sig)
 % HS3 mixture_dist → normalize(superpose(weighted(coeff, summand)…))
 bkg = normalize(superpose(weighted(bkg1frac, bkg1), weighted(1.0 - bkg1frac, bkg2)))
 %%%
-HS3 chebychev_dist → normalize(truncate(weighted(functionof(1+Σ a_k·T_k(t)), Lebesgue(reals)), interval))
+HS3 chebychev_dist → normalize(weighted(functionof(1+Σ a_k·T_k(t)), Lebesgue(interval)))
 observable: x
 %%%
 bkg1 = normalize(
-  truncate(
-    weighted(
-      (x, parameters) -> 1.0 + parameters[1] * poly.chebyshev(1, (2.0 * x - 10.0) / 10.0) + parameters[2] * poly.chebyshev(2, (2.0 * x - 10.0) / 10.0),
-      Lebesgue(reals),
-      (a0, a1),
-    ),
-    interval(0.0, 10.0),
+  weighted(
+    (x, parameters) -> 1.0 + parameters[1] * poly.chebyshev(1, (2.0 * x - 10.0) / 10.0) + parameters[2] * poly.chebyshev(2, (2.0 * x - 10.0) / 10.0),
+    Lebesgue(interval(0.0, 10.0)),
+    (a0, a1),
   ),
 )
 % observable: x
-bkg2 = Exponential(rate = alpha_exponential_inverted)
+bkg2 = normalize(
+  logweighted(
+    (x, parameters) -> -(parameters * x),
+    Lebesgue(interval(0.0, 10.0)),
+    alpha_exponential_inverted,
+  ),
+)
 % observable: x
-sig = Normal(mu = mean, sigma = sigma)
+sig = normalize(truncate(Normal(mu = mean, sigma = sigma), interval(0.0, 10.0)))
 % HS3 mixture_dist → normalize(superpose(weighted(coeff, summand)…))
 model_cust = normalize(superpose(weighted(bkgfrac, bkg), weighted(1.0 - bkgfrac, sigsum)))
 % HS3 mixture_dist → normalize(superpose(weighted(coeff, summand)…))
 sigsum = normalize(superpose(weighted(sig1frac, sig), weighted(1.0 - sig1frac, sig2)))
 % observable: x
-sig2 = Normal(mu = mean, sigma = sigma2)
+sig2 = normalize(truncate(Normal(mu = mean, sigma = sigma2), interval(0.0, 10.0)))
 default_domain = cartprod(
   a0 = interval(0.0, 1.0),
   a1 = interval(0.0, 1.0),

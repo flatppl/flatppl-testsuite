@@ -2,6 +2,8 @@
 /.pixi/
 /pixi.lock
 /.pixi-bin/
+/corpora/hs3/v03/.pixi/
+/corpora/hs3/v03/pixi.lock
 # compiled Stan programs of the stan runner
 /.stan-cache/
 

@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "hs3_version": "0.3"
+  },
+  "distributions": [
+    {
+      "name": "g",
+      "type": "gaussian_dist",
+      "x": "x",
+      "mean": "mu",
+      "sigma": 1
+    }
+  ],
+  "data": [
+    {
+      "name": "events",
+      "type": "unbinned",
+      "axes": [
+        {
+          "name": "x",
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "entries": [
+        [
+          0.25
+        ]
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "default_domain",
+      "type": "product_domain",
+      "axes": [
+        {
+          "name": "x",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "name": "mu",
+          "min": -3,
+          "max": 3
+        }
+      ]
+    }
+  ],
+  "parameter_points": [
+    {
+      "name": "default_values",
+      "parameters": [
+        {
+          "name": "mu",
+          "value": 0
+        },
+        {
+          "name": "x",
+          "value": 0.25
+        }
+      ]
+    }
+  ],
+  "likelihoods": [
+    {
+      "name": "L",
+      "distributions": [
+        "g"
+      ],
+      "data": [
+        "events"
+      ]
+    }
+  ],
+  "analyses": [
+    {
+      "name": "fit",
+      "likelihood": "L",
+      "domains": [
+        "default_domain"
+      ],
+      "parameters_of_interest": [
+        "mu"
+      ],
+      "init": "default_values"
+    }
+  ]
+}

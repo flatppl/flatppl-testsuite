@@ -1,11 +1,12 @@
 """On-demand ROOT (PyROOT) and pyHS3 oracles, reused from HS3TestSuite.
 
-Each oracle delegates directly to the suite's own backend class, run inside its
-pixi environment via a subprocess so the heavy dependencies (ROOT, pytensor) do
-not pollute the base environment:
+Each oracle delegates directly to the upstream suite's backend class. Pixi
+loads this testsuite's manifest, so the heavy dependencies (ROOT, pytensor)
+stay in their own environments. The subprocess runs from the upstream checkout
+to resolve its backend imports and fixture paths.
 
-  ROOT   pixi run --frozen -e root   python -c "..."  (cwd = HS3TestSuite checkout)
-  pyHS3  pixi run --frozen -e pyhs3  python -c "..."  (cwd = HS3TestSuite checkout)
+  ROOT   pixi run --manifest-path <testsuite>/pixi.toml --frozen -e root   python -c "..."
+  pyHS3  pixi run --manifest-path <testsuite>/pixi.toml --frozen -e pyhs3  python -c "..."
 
 The subprocess imports the suite backend, loads the workspace, calls
 ``run_twice_delta_nll_scan``, and prints the result as a JSON array on stdout.
@@ -28,12 +29,9 @@ from pathlib import Path
 
 from ..base import ForeignEngine
 
-# The oracle subprocesses HS3TestSuite's OWN `python -m hs3suite` backend, which
-# requires the upstream HS3TestSuite checkout (the vendored corpus is data-only).
-# Defaults to a sibling checkout; HS3SUITE overrides. If absent, the subprocess
-# fails and the oracle is reported unavailable (callers skip).
-_HS3TESTSUITE = Path(os.environ.get(
-    "HS3SUITE", Path(__file__).resolve().parents[5] / "HS3TestSuite"))
+_TESTSUITE_ROOT = Path(__file__).resolve().parents[4]
+_PIXI_MANIFEST = _TESTSUITE_ROOT / "pixi.toml"
+_DEFAULT_UPSTREAM = _TESTSUITE_ROOT.parent / "HS3TestSuite"
 
 # Map harness backend names to the suite's backend names (currently identical,
 # but kept explicit so we can rename without touching call sites).
@@ -136,18 +134,24 @@ def run_oracle(backend: str, test_id: str) -> list[float]:
     if shutil.which("pixi") is None:
         raise RuntimeError("pixi not found on PATH; oracle unavailable")
 
+    upstream = Path(os.environ.get("HS3SUITE", _DEFAULT_UPSTREAM)).resolve()
+    if not (upstream / "manifest.json").is_file():
+        raise RuntimeError(f"HS3SUITE must point to an upstream HS3TestSuite checkout: {upstream}")
+
     suite_backend = _BACKEND_MAP[backend]
     pixi_env = _ENV_MAP[backend]
     script = _oracle_script(suite_backend, test_id)
 
     # Use bare 'python' so pixi selects the environment's own interpreter;
     # sys.executable would use the base-environment interpreter instead.
-    cmd = ["pixi", "run", "--frozen", "-e", pixi_env, "python", "-c", script]
+    cmd = ["pixi", "run", "--manifest-path", str(_PIXI_MANIFEST),
+           "--frozen", "-e", pixi_env, "python", "-c", script]
 
     try:
         result = subprocess.run(
             cmd,
-            cwd=str(_HS3TESTSUITE),
+            cwd=upstream,
+            check=False,
             capture_output=True,
             text=True,
             timeout=120,

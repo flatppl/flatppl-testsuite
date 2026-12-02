@@ -81,7 +81,7 @@ def convert_raw(source: Path, source_format: str = "hs3") -> tuple[int, str]:
         return proc.returncode, proc.stderr
 
 
-def convert(hs3_json: Path, source_format: str = "hs3") -> str:
+def convert(hs3_json: Path, source_format: str = "hs3", *, hs3_strict: bool = False) -> str:
     """Run `flatppl convert --from <source_format>` and return the FlatPPL source.
 
     Raises SkipUnimplemented when the converter reports an out-of-scope
@@ -89,16 +89,19 @@ def convert(hs3_json: Path, source_format: str = "hs3") -> str:
 
     `source_format` selects the reader: `"hs3"` for a native HS3 document,
     `"pyhf"` for a pyhf workspace. The two readers share this one CLI path and
-    one error classification, so a pyhf fixture's convert failure is tagged the
-    same way an HS3 fixture's is.
+    one error classification. `hs3_strict` disables ROOT-default compatibility
+    for HS3 workspaces.
     """
     if source_format not in ("hs3", "pyhf"):
         raise ValueError(f"unknown source_format {source_format!r}")
+    cmd = [str(CONFIG.flatppl_bin), "convert", "--from", source_format]
+    if hs3_strict:
+        cmd.append("--hs3-strict")
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "m.flatppl"
         proc = subprocess.run(
-            [str(CONFIG.flatppl_bin), "convert", "--from", source_format,
-             str(hs3_json), str(out)],
+            [*cmd, str(hs3_json), str(out)],
+            check=False,
             capture_output=True, text=True)
         if proc.returncode != 0:
             stderr = proc.stderr
@@ -255,7 +258,8 @@ def data_columns(hs3_json: Path, data_name: str) -> list[str]:
 
 
 def assemble(flatppl_src: str, pdf: str, data_name: str, column: str,
-             observables: set[str], prenormalized: bool = False) -> tuple[str, str]:
+             observables: set[str], prenormalized: bool = False, *,
+             axis_ranges: dict[str, tuple[float, float]] | None = None) -> tuple[str, str]:
     """Return (scoreable_source, binding_name) for an iid likelihood over `pdf`.
 
     `pdf` is the name of the converter's emitted pdf binding; the engine
@@ -269,12 +273,14 @@ def assemble(flatppl_src: str, pdf: str, data_name: str, column: str,
 
     A raw distribution (e.g. gaussian) is range-normalized here —
     `normalize(truncate(pdf, interval))` over the observable's declared domain —
-    to reproduce the HS3 pdf. A `prenormalized` pdf (generic-family dists, which
+    to reproduce the HS3 pdf. When supplied, `axis_ranges` gives the ranges
+    from the paired data axes. A `prenormalized` pdf (generic-family dists, which
     the importer already emits as `normalize(truncate(weighted(...), interval))`)
     is iid'd directly; re-wrapping it would double-normalize and the engine
     cannot resolve a `normalize(...)` node as a truncate base.
     """
     body = _strip_provenance(flatppl_src)
+    observed = declared_observables(flatppl_src).get(pdf, column)
 
     # A product over distinct variates (`<pdf> = joint(x = gx, y = gy)`) is an
     # uncorrelated multi-dim density: its likelihood factorizes into one iid
@@ -287,7 +293,7 @@ def assemble(flatppl_src: str, pdf: str, data_name: str, column: str,
     if joint_axes:
         terms = []
         for i, (axis, sub) in enumerate(joint_axes):
-            iv = _observable_interval(body, axis)
+            iv = _observable_interval(body, axis) if axis_ranges is None else axis_ranges.get(axis)
             # PER FACTOR, not once for the whole product. A joint can mix an
             # already-normalized factor with a raw one -- rf305 pairs a raw
             # `Normal` against a conditional lowered as `normalize(logweighted(…))`
@@ -311,12 +317,10 @@ def assemble(flatppl_src: str, pdf: str, data_name: str, column: str,
         measure = pdf
     else:
         # Find the declared interval for the single observable that has one.
-        interval = None
-        for obs_name in observables:
-            iv = _observable_interval(body, obs_name)
-            if iv is not None:
-                interval = iv
-                break
+        interval = axis_ranges.get(observed) if axis_ranges is not None else next(
+            (iv for obs_name in observables if (iv := _observable_interval(body, obs_name)) is not None),
+            None,
+        )
         if interval is not None:
             lo, hi = interval
             measure = f"normalize(truncate({pdf}, interval({lo!r}, {hi!r})))"
@@ -331,9 +335,6 @@ def assemble(flatppl_src: str, pdf: str, data_name: str, column: str,
     # axes after their ROOT vectors were frozen, and a positional pick follows
     # the reordering silently. Where the converter annotates no observable for
     # this pdf, the caller's column stands.
-    named = declared_observables(flatppl_src).get(pdf)
-    observed = named if named is not None else column
-
     extra = (
         f'\n__obs__ = get({data_name}, "{observed}")'
         f"\n__M__ = {measure}"

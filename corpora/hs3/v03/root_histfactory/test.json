@@ -1,0 +1,38 @@
+{
+  "test_type": "convert",
+  "engines": ["det-js"],
+  "fixture_kind": "hs3_points",
+  "checks": [
+    {
+      "id": "main_observed_channel1_likelihood",
+      "kind": "logpdf_points",
+      "binding": "main_observed_channel1_likelihood",
+      "points": [
+        {"mu": 1.0, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.0, "mcstat_1": 1.0},
+        {"mu": 1.5, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.0, "mcstat_1": 1.0},
+        {"mu": 1.0, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.1, "mcstat_1": 1.0},
+        {"mu": 1.0, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.0, "mcstat_1": 0.8},
+        {"mu": 0.65, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.13, "mcstat_1": 0.92}
+      ],
+      "expected": [-13.77244767979596, -14.02863993569116, -15.88316542189466, -18.561920702977943, -18.138623028140387],
+      "tolerance": {"atol": 3e-10, "rtol": 0.0},
+      "roofit": {"pdf": "model_channel1", "data": "observed_channel1", "global_observables": ["nom_mcstat_0", "nom_mcstat_1"]}
+    },
+    {
+      "id": "strict",
+      "kind": "logpdf_points",
+      "binding": "main_observed_channel1_likelihood",
+      "points": [
+        {"mu": 1.0, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.0, "mcstat_1": 1.0},
+        {"mu": 1.5, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.0, "mcstat_1": 1.0},
+        {"mu": 1.0, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.1, "mcstat_1": 1.0},
+        {"mu": 1.0, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.0, "mcstat_1": 0.8},
+        {"mu": 0.65, "syst1": 0.0, "syst2": 0.0, "syst3": 0.0, "mcstat_0": 1.13, "mcstat_1": 0.92}
+      ],
+      "expected": [-13.77244767979596, -14.02863993569116, -15.88316542189466, -18.561920702977943, -18.138623028140387],
+      "tolerance": {"atol": 3e-10, "rtol": 0.0},
+      "source": "strict.hs3.json",
+      "hs3_strict": true
+    }
+  ]
+}
