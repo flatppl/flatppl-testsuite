@@ -1,0 +1,2 @@
+inputs = eta
+outputs = logdensityof(iid(Poisson(exp(eta)), 4), [0, 1, 2, 3])

@@ -1,0 +1,47 @@
+{
+  "test_type": "logdensity",
+  "engines": [
+    "stablehlo",
+    "det-js",
+    "js"
+  ],
+  "inputs": [
+    "eta"
+  ],
+  "points": [
+    {
+      "eta": 0.1
+    },
+    {
+      "eta": 708.0
+    },
+    {
+      "eta": 709.0
+    },
+    {
+      "eta": 710.0
+    },
+    {
+      "eta": 800.0
+    },
+    {
+      "eta": "inf"
+    }
+  ],
+  "oracle": "mpmath at 50 digits, rounded to f64. Where exp(eta) overflows, or the sum leaves the range, the exact value rounds to -inf.",
+  "expected": [
+    -6.305590322090591,
+    -1.209353257710422e+308,
+    "-inf",
+    "-inf",
+    "-inf",
+    "-inf"
+  ],
+  "tolerance": {
+    "atol": 1e-11,
+    "rtol": 1e-14
+  },
+  "precisions": [
+    "f64"
+  ]
+}

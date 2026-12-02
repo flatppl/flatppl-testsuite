@@ -1,0 +1,2 @@
+inputs = (x, case_id)
+outputs = lp

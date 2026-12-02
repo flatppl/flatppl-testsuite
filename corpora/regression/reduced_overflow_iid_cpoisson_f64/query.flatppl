@@ -1,0 +1,2 @@
+inputs = eta
+outputs = logdensityof(iid(hep.ContinuedPoisson(exp(eta)), 4), [0.0, 1.5, 2.0, 3.0])

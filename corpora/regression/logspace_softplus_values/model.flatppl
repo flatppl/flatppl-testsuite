@@ -1,0 +1,8 @@
+%%%
+softplus(x) = ln(1 + e^x) on reals. Values at the edges of the domain against mpmath at 60 digits, rounded to f64; derivatives exact at 60 digits, rounded to f64.
+An argument a point cannot hold (an infinity, nan) is a literal selected by case_id.
+%%%
+flatppl_compat = "0.1"
+x = elementof(reals)
+case_id = elementof(reals)
+lp = ifelse(case_id < 0.5, softplus(x), ifelse(case_id < 1.5, softplus(inf), ifelse(case_id < 2.5, softplus(-inf), softplus(0.0 / 0.0))))

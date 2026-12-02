@@ -1,0 +1,7 @@
+%%%
+logaddexp(a, b) = ln(e^a + e^b) on reals. Reverse derivatives at finite arguments against mpmath at 60 digits, rounded to f64; derivatives exact at 60 digits, rounded to f64.
+%%%
+flatppl_compat = "0.1"
+a = elementof(reals)
+b = elementof(reals)
+lp = logaddexp(a, b)

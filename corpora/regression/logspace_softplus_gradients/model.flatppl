@@ -1,0 +1,6 @@
+%%%
+softplus(x) = ln(1 + e^x) on reals. Reverse derivatives at finite arguments against mpmath at 60 digits, rounded to f64; derivatives exact at 60 digits, rounded to f64.
+%%%
+flatppl_compat = "0.1"
+x = elementof(reals)
+lp = softplus(x)

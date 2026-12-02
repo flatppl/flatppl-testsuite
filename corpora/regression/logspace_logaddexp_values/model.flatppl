@@ -1,0 +1,9 @@
+%%%
+logaddexp(a, b) = ln(e^a + e^b) on reals. Values at the edges of the domain against mpmath at 60 digits, rounded to f64; derivatives exact at 60 digits, rounded to f64.
+An argument a point cannot hold (an infinity, nan) is a literal selected by case_id.
+%%%
+flatppl_compat = "0.1"
+a = elementof(reals)
+b = elementof(reals)
+case_id = elementof(reals)
+lp = ifelse(case_id < 0.5, logaddexp(a, b), ifelse(case_id < 1.5, logaddexp(inf, inf), ifelse(case_id < 2.5, logaddexp(-inf, -inf), ifelse(case_id < 3.5, logaddexp(inf, -inf), ifelse(case_id < 4.5, logaddexp(-inf, inf), ifelse(case_id < 5.5, logaddexp(inf, 1.0), ifelse(case_id < 6.5, logaddexp(-inf, 2.0), ifelse(case_id < 7.5, logaddexp(2.0, -inf), ifelse(case_id < 8.5, logaddexp(0.0 / 0.0, 1.0), logaddexp(1.0, 0.0 / 0.0))))))))))

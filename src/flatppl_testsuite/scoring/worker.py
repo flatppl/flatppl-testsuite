@@ -136,7 +136,13 @@ class ScoreWorker:
             self._buffer += chunk
         if b"\n" not in self._buffer:
             tail = self._stderr_tail()
-            code = self._process.poll() if self._process is not None else None
+            code = None
+            if self._process is not None:
+                # EOF can arrive before the kernel reaps the exiting worker.
+                try:
+                    code = self._process.wait(timeout=1.0)
+                except subprocess.TimeoutExpired:
+                    pass
             self._discard()
             raise ScoreWorkerFailed(
                 f"{label} failed: score worker exited"

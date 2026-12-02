@@ -1,0 +1,6 @@
+%%%
+log1mexp(x) = ln(1 - e^x) on interval(-inf, 0); log1mexp(0) = -inf. Reverse derivatives at finite arguments against mpmath at 60 digits, rounded to f64; derivatives exact at 60 digits, rounded to f64.
+%%%
+flatppl_compat = "0.1"
+x = elementof(reals)
+lp = log1mexp(x)
