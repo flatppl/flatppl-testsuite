@@ -17,6 +17,7 @@ library `src/flatppl_testsuite/suites/hs3_import.py` (`score_scan`/`score_points
 | `fixtures/<id>/` | One vendored HS3 model: `hs3.json` (input), `metadata.json` (provenance), `model.flatppl` (golden conversion, asserted against live converter output by `tests/core/test_hs3_assemble.py` — the runner's `fixture` arm reads only `hs3.json`, so that test is the ONLY thing that catches a stale golden), `test.json` (`fixture_kind: "fixture"`; `static_integrity`/`structure_import`/`twice_delta_nll_scan` checks, the last carrying the frozen ROOT `expected` vector). |
 | `conversions/<model>/` | Three HS3-paper Appendix A models (`gaussian`, `product`, `histfactory`): `<model>.hs3.json`, `<model>.flatppl`, `<model>_root.py`, `test.json` (`fixture_kind: "conversion"`; one `twice_delta_nll_points` check with the frozen ROOT `expected` vector). See `conversions/README.md`. |
 | `conversions/gen_expected.py` | Regenerates every `conversions/<model>/test.json`'s frozen ROOT vector from the live ROOT/RooFit oracle (needs the `root` pixi env — `unified/regen.py` deliberately does not reproduce this offline). |
+| [`v03/`](v03/README.md) | HS3 0.3 workspaces. The unified runner freshly converts each workspace and scores its named likelihoods against absolute log-densities from RooFit or closed-form calculations. |
 | `ATTRIBUTION.md` | Source, commit, license, and the deliberate `rf103` deviation. **Read this before editing any fixture.** |
 
 `tests/test_unified.py` discovers every directory here automatically; there is no

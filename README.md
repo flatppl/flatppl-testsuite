@@ -14,7 +14,7 @@ both plug in.
 ## Layout
 
 ```
-pixi.toml                        single entry point (envs, tasks)
+pixi.toml                        main entry point (envs, tasks)
 pytest.ini                       collection pinned to tests/
 scripts/setup.sh                 installs the pinned flatppl converter
 src/flatppl_testsuite/
@@ -92,6 +92,8 @@ changes. The default **engine**
 co-development checkout with your own engine changes is never clobbered. The **oracles**, ROOT (conda-forge `root`) and
 pyHS3 (pip `pyhs3`), live in their own pixi environments (`-e root`, `-e pyhs3`) and
 subprocess the upstream HS3TestSuite checkout named by `HS3SUITE`.
+The [HS3 0.3 corpus](corpora/hs3/v03/README.md) uses a separate Pixi manifest
+for its live ROOT 6.42 oracle.
 
 A run starts **one Node scoring worker per Python process** (so one per pytest-xdist
 worker), not one Node process per scored case: the worker loads the engine once and

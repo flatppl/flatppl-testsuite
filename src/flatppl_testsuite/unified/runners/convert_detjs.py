@@ -1,25 +1,19 @@
 """Runner: test_type=convert, engine=det-js.
 
-The `hs3` corpus is structurally unlike every other unified corpus: the model
-under test is NOT FlatPPL but a foreign HS3 JSON fixture, and the frozen
-reference is ROOT/RooFit's `twice_delta_nll_scan` vector rather than a scalar
-or a per-point scalar list. `test.json` carries a `fixture_kind` of
+The model under test is a foreign workspace. `test.json` carries a
+`fixture_kind` of
 `"fixture"` (the HS3TestSuite corpus, vendored HS3 -> convert -> assemble ->
 score), `"conversion"` (the HS3-paper worked examples, already committed as
-`.flatppl` and scored directly, no convert step), `"pyhf"` (a vendored pyhf
-workspace -> convert --from pyhf -> score, against pyhf's own absolute
+`.flatppl` and scored directly, no convert step), `"hs3_points"` (fresh HS3
+conversion scored at named likelihoods against absolute log-densities),
+`"pyhf"` (a vendored pyhf workspace scored against pyhf's own absolute
 `Model.logpdf`), or `"pyhf_reject"` (a document with no log-density to score,
-whose converter EXIT CODE and refusal message are what the row holds).
+whose converter exit code and refusal message are what the row holds).
 
-Each `checks` entry is copied VERBATIM from the legacy
-`corpora/hs3/{fixtures,conversions}/*/expected.json` (frozen ROOT vectors,
-tolerances, targets) -- this runner ports `suites/hs3_import.py`'s three check
-kinds (`static_integrity`, `structure_import`, `twice_delta_nll_scan`) and the
-conversions corpus's `twice_delta_nll_points`, preserving their comparisons
-and tolerances exactly. It reuses `score_scan`/`score_points` and the
-structure-checking helpers from `suites/hs3_import.py` rather than
-reimplementing them, so there is exactly one scoring path for the frozen ROOT
-vectors, shared with `corpora/hs3/run_comparisons.py` and the legacy gate.
+The legacy HS3 fixtures and paper examples retain their frozen ROOT
+`twice_delta_nll_scan` and `twice_delta_nll_points` vectors. The runner reuses
+`suites/hs3_import.py` for their scan, point and structure checks. The HS3 0.3
+and pyhf workspaces use the same absolute `logpdf_points` path.
 
 Scoring goes through `detjs_exec`, named here, the way every other det-js
 runner names it. It used to go through `scoring.engine.get_engine()`, which
@@ -42,13 +36,25 @@ import json
 import tempfile
 from pathlib import Path
 
+from flatppl_testsuite.formats.hs3.importer import (
+    SkipUnimplemented,
+    convert,
+    convert_raw,
+)
 from flatppl_testsuite.scoring.compare import compare_vectors
 from flatppl_testsuite.scoring.engine import DeterminizeRefused
 from flatppl_testsuite.scoring.result import (
-    CheckResult, CONVERT_SKIP, DETERMINIZE_SKIP, NUMERIC_MISMATCH, UNSCOREABLE,
+    CONVERT_SKIP,
+    DETERMINIZE_SKIP,
+    NUMERIC_MISMATCH,
+    UNSCOREABLE,
+    CheckResult,
 )
-from flatppl_testsuite.formats.hs3.importer import convert, convert_raw, SkipUnimplemented
-from flatppl_testsuite.suites.hs3_import import _names_in_source, score_points, score_scan
+from flatppl_testsuite.suites.hs3_import import (
+    _names_in_source,
+    score_points,
+    score_scan,
+)
 from flatppl_testsuite.unified import detjs_exec as ex
 from flatppl_testsuite.unified.loader import TestSpec
 
@@ -202,18 +208,9 @@ def _run_conversion(tid: str, dir: Path, body: dict) -> list[CheckResult]:
     return results
 
 
-def _run_pyhf(tid: str, dir: Path, body: dict) -> list[CheckResult]:
-    """`fixture_kind: "pyhf"` -- convert a pyhf workspace, score ABSOLUTE
-    log-densities, compare against pyhf's own `Model.logpdf`.
-
-    Unlike both HS3 flavours this subtracts no reference point. pyhf and the
-    FlatPPL lowering both carry the full Poisson normalization, so the absolute
-    values must agree -- and they have to be compared that way, because the
-    defect class this corpus exists to catch (a staterror read with the wrong
-    constraint form) changes the normalization, which a Delta against a
-    reference point inside the same model would partly cancel.
-    """
-    source_path = dir / body.get("source", "pyhf.json")
+def _run_absolute_density(tid: str, dir: Path, body: dict, source_format: str) -> list[CheckResult]:
+    """Score the converter's likelihood against absolute foreign or analytic values."""
+    source_path = dir / body.get("source", f"{source_format}.json")
     source_doc = json.loads(source_path.read_text())
     results: list[CheckResult] = []
 
@@ -228,8 +225,10 @@ def _run_pyhf(tid: str, dir: Path, body: dict) -> list[CheckResult]:
         if kind != "logpdf_points":
             raise ValueError(f"unknown check kind {kind!r}")
 
+        check_source = dir / check["source"] if "source" in check else source_path
         try:
-            src = convert(source_path, source_format="pyhf")
+            src = convert(check_source, source_format=source_format,
+                          hs3_strict=check.get("hs3_strict", False))
         except SkipUnimplemented as e:
             results.append(CheckResult(tid, check_id, "skipped", CONVERT_SKIP, e.hs3_type))
             continue
@@ -258,7 +257,8 @@ def _run_pyhf(tid: str, dir: Path, body: dict) -> list[CheckResult]:
             continue
 
         try:
-            compare_vectors([s.value for s in scores], check["expected"], check["tolerance"])
+            values = [s.value for s in scores if s.value is not None]
+            compare_vectors(values, check["expected"], check["tolerance"])
         except AssertionError as e:
             results.append(CheckResult(tid, check_id, "failed", NUMERIC_MISMATCH, str(e)))
             continue
@@ -333,6 +333,8 @@ def run(spec: TestSpec, dir: Path) -> list[CheckResult]:
         return _run_fixture(tid, dir, body)
     if fixture_kind == "conversion":
         return _run_conversion(tid, dir, body)
+    if fixture_kind == "hs3_points":
+        return _run_absolute_density(tid, dir, body, "hs3")
     if fixture_kind == "pyhf":
-        return _run_pyhf(tid, dir, body)
+        return _run_absolute_density(tid, dir, body, "pyhf")
     raise ValueError(f"{dir}: unknown fixture_kind {fixture_kind!r}")

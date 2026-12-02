@@ -81,7 +81,7 @@ def convert_raw(source: Path, source_format: str = "hs3") -> tuple[int, str]:
         return proc.returncode, proc.stderr
 
 
-def convert(hs3_json: Path, source_format: str = "hs3") -> str:
+def convert(hs3_json: Path, source_format: str = "hs3", *, hs3_strict: bool = False) -> str:
     """Run `flatppl convert --from <source_format>` and return the FlatPPL source.
 
     Raises SkipUnimplemented when the converter reports an out-of-scope
@@ -89,16 +89,19 @@ def convert(hs3_json: Path, source_format: str = "hs3") -> str:
 
     `source_format` selects the reader: `"hs3"` for a native HS3 document,
     `"pyhf"` for a pyhf workspace. The two readers share this one CLI path and
-    one error classification, so a pyhf fixture's convert failure is tagged the
-    same way an HS3 fixture's is.
+    one error classification. `hs3_strict` disables ROOT-default compatibility
+    for HS3 workspaces.
     """
     if source_format not in ("hs3", "pyhf"):
         raise ValueError(f"unknown source_format {source_format!r}")
+    cmd = [str(CONFIG.flatppl_bin), "convert", "--from", source_format]
+    if hs3_strict:
+        cmd.append("--hs3-strict")
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "m.flatppl"
         proc = subprocess.run(
-            [str(CONFIG.flatppl_bin), "convert", "--from", source_format,
-             str(hs3_json), str(out)],
+            [*cmd, str(hs3_json), str(out)],
+            check=False,
             capture_output=True, text=True)
         if proc.returncode != 0:
             stderr = proc.stderr

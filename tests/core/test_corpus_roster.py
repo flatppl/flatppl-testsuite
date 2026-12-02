@@ -30,7 +30,7 @@ EXPECTED_COUNTS = {
     "examples": 24,
     "formula": 90,
     "fragment": 53,
-    "hs3": 12,
+    "hs3": 17,
     "posteriordb": 118,
     "pyhf": 173,
     "pyhf-rejects": 29,
@@ -40,7 +40,7 @@ EXPECTED_COUNTS = {
     "stablehlo-gradient": 59,
     "stablehlo-sample": 42,
 }
-EXPECTED_TOTAL = 756
+EXPECTED_TOTAL = 761
 
 # corpus -> the engine set EVERY dir in it must declare.
 #
@@ -158,11 +158,10 @@ ENGINE_OVERRIDES = {
     #   mv_mixture: "stablehlo: expected 2 argument(s), got 3" (ops.rs
     #   `lower_get`, a multi-selector `get` the multivariate ksuperpose
     #   lowering emits).
-    # The hs3 corpus is det-js only because its oracle is the external frozen
-    # ROOT vector, which is a 2DeltaNLL difference no StableHLO row can score
-    # directly. `histfactory` is the exception: an independent closed-form
-    # Poisson-product oracle (`test_hs3_absolute_density.py`) reproduces that
-    # ROOT vector, so it can also freeze ABSOLUTE per-point densities for a
+    # The legacy hs3 cases primarily compare a frozen ROOT 2DeltaNLL vector.
+    # `histfactory` also has a closed-form Poisson-product oracle
+    # (`test_hs3_absolute_density.py`) that reproduces the ROOT vector.
+    # It also freezes absolute per-point densities for a
     # StableHLO row on the same grid. Its `"stablehlo"` override block switches
     # the test_type from `convert` to `logdensity` and points at `query.flatppl`.
     "hs3/conversions/histfactory": {"det-js", "stablehlo"},
@@ -184,7 +183,7 @@ ENGINE_OVERRIDES = {
 
 # Total (dir, engine) pairs the harness must collect -- the number that actually
 # determines how many cases run.
-EXPECTED_CASES = 1062
+EXPECTED_CASES = 1067
 
 # The rosters whose individual membership the legacy gates pinned by name.
 EXPECTED_EXAMPLES = {
@@ -209,6 +208,8 @@ EXPECTED_HS3 = {
     # its test.json would take those two checks with it silently.
     "fixtures/rf301_composition", "fixtures/rf302_utilfuncs",
     "fixtures/rf303_conditional", "fixtures/rf305_condcorrprod",
+    "v03/bounded_gaussian", "v03/named_histfactory", "v03/root_histfactory",
+    "v03/shared_constraint", "v03/weighted_channels",
 }
 # The pyhf corpus is the whole audit matrix, so its roster is pinned by GROUP
 # rather than by 167 literal names: the groups are what a reviewer can check,

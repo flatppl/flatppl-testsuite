@@ -73,3 +73,14 @@ jobs:
 
       - name: Run Stan compile, score, and gradient gate (BridgeStan)
         run: FLATPPL_REQUIRE_ENGINES=stan FLATPPL_BIN="$PWD/.pixi-bin/bin/flatppl" PYTHONPATH="$PWD/src" pixi run -e bridge stan-execution
+
+  hs3-03-root:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.2
+        with:
+          locked: false
+          manifest-path: corpora/hs3/v03/pixi.toml
+      - name: Recompute HS3 0.3 likelihoods with ROOT 6.42
+        run: pixi run --manifest-path corpora/hs3/v03/pixi.toml check-root

@@ -1,0 +1,31 @@
+{
+  "test_type": "convert",
+  "engines": ["det-js"],
+  "fixture_kind": "hs3_points",
+  "checks": [
+    {
+      "id": "present_zero",
+      "kind": "logpdf_points",
+      "binding": "present_zero",
+      "points": [{"mu": -0.2, "nu": 0.75}, {"mu": 0.0, "nu": 2.0}, {"mu": 0.9, "nu": 3.3}],
+      "expected": [-4.503050726813731, -5.276599534043211, -7.821492780196354],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0}
+    },
+    {
+      "id": "absent",
+      "kind": "logpdf_points",
+      "binding": "absent",
+      "points": [{"mu": -0.2, "nu": 0.75}, {"mu": 0.0, "nu": 2.0}, {"mu": 0.9, "nu": 3.3}],
+      "expected": [-3.7530507268137314, -3.2765995340432106, -4.521492780196354],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0}
+    },
+    {
+      "id": "inline_zero",
+      "kind": "logpdf_points",
+      "binding": "inline_zero",
+      "points": [{"nu": 0.75}, {"nu": 2.0}, {"nu": 3.3}],
+      "expected": [-0.75, -2.0, -3.3],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0}
+    }
+  ]
+}

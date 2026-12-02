@@ -1,0 +1,23 @@
+{
+  "test_type": "convert",
+  "engines": ["det-js"],
+  "fixture_kind": "hs3_points",
+  "checks": [
+    {
+      "id": "joint_constraint",
+      "kind": "logpdf_points",
+      "binding": "joint_constraint",
+      "points": [{"mu": -0.5}, {"mu": 0.0}, {"mu": 0.75}],
+      "expected": [-4.512462780173964, -4.106212780173964, -4.551525280173964],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0}
+    },
+    {
+      "id": "independent_pairs",
+      "kind": "logpdf_points",
+      "binding": "independent_pairs",
+      "points": [{"mu": -0.5}, {"mu": 0.0}, {"mu": 0.75}],
+      "expected": [-5.712651313378636, -5.056401313378636, -5.595463813378636],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0}
+    }
+  ]
+}
