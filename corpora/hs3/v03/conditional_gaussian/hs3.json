@@ -1,0 +1,22 @@
+{
+  "metadata": {"hs3_version": "0.3"},
+  "functions": [
+    {"name": "reg", "type": "generic", "expression": "bias+slope*y"}
+  ],
+  "distributions": [
+    {"name": "gx", "type": "gaussian_dist", "x": "x", "mean": "reg", "sigma": 0.8}
+  ],
+  "data": [
+    {
+      "name": "events",
+      "type": "unbinned",
+      "axes": [{"name": "y", "min": -2, "max": 2}, {"name": "x", "min": -2, "max": 2}],
+      "entries": [[-0.2, 0.3], [0.5, 1.3], [0.4, -0.8]]
+    }
+  ],
+  "domains": [
+    {"name": "params", "type": "product_domain", "axes": [{"name": "bias"}, {"name": "slope"}]}
+  ],
+  "likelihoods": [{"name": "L", "distributions": ["gx"], "data": ["events"]}],
+  "analyses": [{"name": "A", "likelihood": "L", "domains": ["params"]}]
+}

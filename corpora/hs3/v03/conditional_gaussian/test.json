@@ -1,0 +1,16 @@
+{
+  "test_type": "convert",
+  "engines": ["det-js"],
+  "fixture_kind": "hs3_points",
+  "checks": [
+    {
+      "id": "conditional_rows",
+      "kind": "logpdf_points",
+      "binding": "L",
+      "hs3_strict": true,
+      "points": [{"bias": 0.2, "slope": 0.4}, {"bias": -0.6, "slope": 1.1}, {"bias": 0.8, "slope": -0.7}],
+      "expected": [-3.7368511484215405, -4.711337008790907, -4.174448886954344],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0}
+    }
+  ]
+}

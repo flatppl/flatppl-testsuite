@@ -2,6 +2,7 @@
 
 import os
 import shutil
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -39,4 +40,42 @@ def test_native_js_scores_fractional_and_zero_event_weights(tmp_path):
     check = next(c for c in load_test(case).body["checks"] if c["id"] == "present_zero")
     engine = JsScoreEngine()
     actual = [engine.log_density(model, check["binding"], p) for p in check["points"]]
+    compare_vectors(actual, check["expected"], check["tolerance"])
+
+
+@pytest.mark.stablehlo_only
+def test_stablehlo_scores_conditional_gaussian_events(tmp_path):
+    reason = "conditional HS3 scoring requires StableHLO and Enzyme-JAX"
+    required = "stablehlo" in os.environ.get("FLATPPL_REQUIRE_ENGINES", "").split(",")
+    if not (find_spec("enzyme_ad") and find_spec("jax")):
+        if required:
+            pytest.fail(reason)
+        pytest.skip(reason)
+
+    from flatppl_testsuite.unified import stablehlo_exec
+
+    if not stablehlo_exec.binary_supports_stablehlo():
+        if required:
+            pytest.fail(reason)
+        pytest.skip(reason)
+
+    case = _CASES / "conditional_gaussian"
+    check, = load_test(case).body["checks"]
+    source = convert(case / "hs3.json", hs3_strict=check["hs3_strict"])
+    model = tmp_path / "model.flatppl"
+    model.write_text(
+        source
+        + """
+probe_bias = elementof(reals)
+probe_slope = elementof(reals)
+lp = logdensityof(L, (bias = probe_bias, slope = probe_slope))
+inputs = (probe_bias, probe_slope)
+outputs = (lp)
+"""
+    )
+    hlo = stablehlo_exec.emit(model, "logdensity", dtype="f64", target="cpu")
+    actual = [
+        float(stablehlo_exec.value(hlo, [p["bias"], p["slope"]]))
+        for p in check["points"]
+    ]
     compare_vectors(actual, check["expected"], check["tolerance"])

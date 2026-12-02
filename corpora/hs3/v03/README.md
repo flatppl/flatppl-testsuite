@@ -7,14 +7,16 @@ recomputes the frozen values from the closed-form oracle in each `test.py`.
 | Fixture | Coverage |
 | --- | --- |
 | `bounded_gaussian` | The observation range changes the Gaussian normalizer as the mean varies. |
+| `conditional_gaussian` | Each event's covariate changes the Normal mean and its finite-range normalizer. Both det-JS and StableHLO check the three-event likelihood. |
 | `named_histfactory` | Two likelihoods share one HistFactory distribution and use different counts. Both use the modifier's declared `mu` parameter. |
 | `root_histfactory` | A ROOT export contains an array of continuous-Poisson auxiliary constraints. The scan varies the signal strength and the two independent MC-stat parameters. |
 | `shared_constraint` | Combined datasets match by key and axes by name. A shared array component with the same observation contributes once in the union and twice across separate likelihood pairings. |
 | `weighted_channels` | Non-integer weights scale event log densities and their sum supplies one extended count. An empty extended channel contributes its zero-count term. An omitted channel contributes no term. The workspace also observes an inline Poisson zero and declares a pure model. |
 
-The first three fixtures use absolute RooFit scores, including the Poisson
-normalization. In `root_histfactory` the global observables are explicitly passed
-to RooFit so it normalizes each constraint over its observed variate. At the scan
+`bounded_gaussian`, `named_histfactory` and `root_histfactory` use absolute
+RooFit scores, including the Poisson normalization. In `root_histfactory` the
+global observables are explicitly passed to RooFit so it normalizes each
+constraint over its observed variate. At the scan
 points, the systematics stay nominal and the likelihood reduces to four Poisson
 factors. The other fixtures use the closed-form values. Their selection and
 count conventions follow the [HS3 0.3 specification](https://github.com/hep-statistics-serialization-standard/hep-statistics-serialization-standard/releases/tag/v0.3).
