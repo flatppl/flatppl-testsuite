@@ -1,0 +1,757 @@
+{
+  "fixtures": [
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "parameter_points"
+        ],
+        "semantic": [
+          "gaussian",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "a9804c2ebd3485c9ec07bc462f00a2cc99d92eef67e5e622c176d748778e7254",
+        "sha256": "1e7d0156140f453645dc4e9f6f2ce8d28335012e04d02a9e19ebf16bdba77378"
+      },
+      "path": "fixtures/rf101_basics",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf101_basics"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "generic_expression",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "generic",
+          "generic_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "a4c93fcbc3b25424b5f1070b470b2e25c16ee089efd5dd22ab69327e63330d7c",
+        "sha256": "1cfda0fd9abc19e91288c6be26f6df49358001cd1e53ce5098938f35900a3423"
+      },
+      "path": "fixtures/rf103_interprfuncs",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf103_interprfuncs"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "cdf",
+          "integral",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "integral",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "7b2f00fad6ffac62aba155aa65e20f1740d5cdaa18893e8c1bd16a5df013e80f",
+        "sha256": "7b2f00fad6ffac62aba155aa65e20f1740d5cdaa18893e8c1bd16a5df013e80f"
+      },
+      "path": "fixtures/rf110_normintegration",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf110_normintegration"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "derivative",
+          "unbinned"
+        ],
+        "types": [
+          "derivative",
+          "gaussian_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "c9d661e22952eac3deb9517322747016f8056ef57c8d559f95bb0591e68b98e6",
+        "sha256": "28c451f49d65ab1977a44a2e41c05828437332e12334bb674c0d956953b74fb3"
+      },
+      "path": "fixtures/rf111_derivatives",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf111_derivatives"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "parameter_points"
+        ],
+        "semantic": [
+          "mixture",
+          "ranges",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "mixture_dist",
+          "polynomial_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "360ce14c5ec644c6ecee02d3181e2eb85ab7dbb860d1cbf992bfdd2953df06b6",
+        "sha256": "360ce14c5ec644c6ecee02d3181e2eb85ab7dbb860d1cbf992bfdd2953df06b6"
+      },
+      "path": "fixtures/rf203_ranges",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf203_ranges"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "composition",
+          "customizer",
+          "unbinned"
+        ],
+        "types": [
+          "chebychev_dist",
+          "exponential_dist",
+          "gaussian_dist",
+          "generic_function",
+          "mixture_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "4bbc1c728018c30eb9688730b847a3a372d5099c4465f0961a20ad45269a1f21",
+        "sha256": "82563f35b9a022d05a358cea1ea8eca3a4e909b3a04827c3b6e1888e6172d6a5"
+      },
+      "path": "fixtures/rf207_comptools",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf207_comptools"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "parameter_points"
+        ],
+        "semantic": [
+          "fft_convolution",
+          "unbinned"
+        ],
+        "types": [
+          "fft_convolution_dist",
+          "gaussian_dist",
+          "landau_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "097a76b8a6f226621cdefc3f9d583501deb00a8513bd8e42b424c411003ec158",
+        "sha256": "79d71f217ac6ae8180e34a86e7ab55709a958dc78805f6fe1996d936cdd130af"
+      },
+      "path": "fixtures/rf208_convolution_fft3",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf208_convolution_fft3"
+    },
+    {
+      "backend_expectations": {
+        "roofit": {
+          "reason": "RooJSONFactoryWSTool import rejects invalid internal convolution names.",
+          "xfail": true
+        }
+      },
+      "checks": [
+        "static_integrity",
+        "structure_import"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "parameter_points"
+        ],
+        "semantic": [
+          "analytical_convolution",
+          "resolution_model",
+          "unbinned"
+        ],
+        "types": [
+          "decay_dist",
+          "gauss_resolution_model",
+          "mixture_model",
+          "product_domain",
+          "truth_model_function",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "1426ade0d19f4122e665a83bdd92849df49b91c0fa3b12f065bc209223397e22",
+        "sha256": "c328ea4e636468f46ea1f54f530968772a5ed532c00ac8c2cfd37f3b31d22ec0"
+      },
+      "path": "fixtures/rf209_anaconv",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf209_anaconv"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "fft_convolution",
+          "generic_expression",
+          "unbinned"
+        ],
+        "types": [
+          "fft_convolution_dist",
+          "gaussian_dist",
+          "generic",
+          "generic_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "fe7733f2bd0c8d64a905b4a1b09033183e18e2f3b2ed2573271a4e8dac4301d6",
+        "sha256": "fe7733f2bd0c8d64a905b4a1b09033183e18e2f3b2ed2573271a4e8dac4301d6"
+      },
+      "path": "fixtures/rf210_angularconv",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf210_angularconv"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "composition",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "polynomial",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "faf09498791a8501d2f1e6697af2e6a4ddc813daea86450a713cde475ba83691",
+        "sha256": "3a72dae1dc403ef40d73d020ab6cc0975251bc0103ffccf8412adeb502ed711d"
+      },
+      "path": "fixtures/rf301_composition",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf301_composition"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "unbinned",
+          "utility_functions"
+        ],
+        "types": [
+          "gaussian_dist",
+          "generic",
+          "polynomial",
+          "product",
+          "product_domain",
+          "sum",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "40faccb931bf2f2fd52657394f7f2c078df0a7f795b834a4e3c5b10b9a5afec0",
+        "sha256": "3cabafe5653bd52e19ac2b95fcab2c1f0333685840acff5cc8a1cea55e125cb1"
+      },
+      "path": "fixtures/rf302_utilfuncs",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf302_utilfuncs"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "conditional",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "polynomial",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "0778d49d556f816bac76ab677f0b6c38b1667975389b6aa9386e6ba95155c4bd",
+        "sha256": "70599b464361e9f167a9c7d35d5e04669c2bb7c6f770faaa627335c2b1ca1822"
+      },
+      "path": "fixtures/rf303_conditional",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf303_conditional"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "parameter_points"
+        ],
+        "semantic": [
+          "product_pdf",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "product_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "235dd17f68d9e8875ecee5daa5e37a183302e503f5fe3527ca938f2e316783cb",
+        "sha256": "e35341102c5f30a18bb355347edb99a05bf7502bfbe2281a291c769f82c13019"
+      },
+      "path": "fixtures/rf304_uncorrprod",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf304_uncorrprod"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "conditional",
+          "product_pdf",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "polynomial",
+          "product_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "a4fd9f8480c2d9fb0aafc49fae58d8536baeda45f48d607fc7c411f1dbe4b5c8",
+        "sha256": "a4fd9f8480c2d9fb0aafc49fae58d8536baeda45f48d607fc7c411f1dbe4b5c8"
+      },
+      "path": "fixtures/rf305_condcorrprod",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf305_condcorrprod"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "cdf",
+          "integral",
+          "product_pdf",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "integral",
+          "product_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "183e777098883cff1959587e1c8bdb568a39d53208ee0873a18ebd387915dbb1",
+        "sha256": "9806df69845b23660140262a8632ae0c106be97a7fec5e21dd8f1f8ba8cf494a"
+      },
+      "path": "fixtures/rf308_normintegration2d",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf308_normintegration2d"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "generic_expression",
+          "multidimensional",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "generic",
+          "product_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "3501614811a472f22163011b8b876fbbda764901529db3dc5bc616c0f27af545",
+        "sha256": "31784016b358bf51a796ad7bcd4c764644698c5cf90fef4081e171fe6bc18a65"
+      },
+      "path": "fixtures/rf309_ndimplot",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf309_ndimplot"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "parameter_points"
+        ],
+        "semantic": [
+          "mixture",
+          "multidimensional",
+          "ranges",
+          "unbinned"
+        ],
+        "types": [
+          "gaussian_dist",
+          "mixture_dist",
+          "polynomial_dist",
+          "product_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "455e1bc9fc95f9f2fd63b1be10bef6bd5f8d752a09f301b5151233fda5fddd7b",
+        "sha256": "e451dcbdf77a8528ebe4c1f4f82da5cf489ceed363e206d2ba3de7279e9a6eb8"
+      },
+      "path": "fixtures/rf311_rangeplot",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf311_rangeplot"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "parameter_points"
+        ],
+        "semantic": [
+          "parameterized_ranges",
+          "product_pdf",
+          "unbinned"
+        ],
+        "types": [
+          "polynomial_dist",
+          "product_dist",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "b79b412a023409a0b6fc47d6c547638615075533de1297ed7bee780a266492f9",
+        "sha256": "5e49ab4aaab56d93c3999db7c4a432f6ee7cd0390e4c7650573c099e586c18e3"
+      },
+      "path": "fixtures/rf313_paramranges",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf313_paramranges"
+    },
+    {
+      "checks": [
+        "static_integrity",
+        "structure_import",
+        "twice_delta_nll_scan"
+      ],
+      "conformance": [
+        "basic"
+      ],
+      "features": {
+        "sections": [
+          "data",
+          "distributions",
+          "domains",
+          "functions",
+          "parameter_points"
+        ],
+        "semantic": [
+          "efficiency_product",
+          "unbinned"
+        ],
+        "types": [
+          "efficiency_product_pdf_dist",
+          "exponential_dist",
+          "generic",
+          "generic_function",
+          "product_domain",
+          "unbinned"
+        ]
+      },
+      "hashes": {
+        "canonical_sha256": "60e4a96062b2984c4207d37676ede7dda09ac6a9e2c7c259a839ff2925796a45",
+        "sha256": "ae094a1fcb01aa7d9f384e170200a94d7f4eae4807371237210b75dcc14ae22a"
+      },
+      "path": "fixtures/rf703_effpdfprod",
+      "tags": [
+        "roofit_tutorial"
+      ],
+      "test_id": "rf703_effpdfprod"
+    }
+  ],
+  "generated_by": "tools/build_manifest_and_expected.py",
+  "schema_version": 1
+}

@@ -1,0 +1,76 @@
+{
+  "checks": [
+    {
+      "id": "static_integrity",
+      "kind": "static_integrity"
+    },
+    {
+      "id": "structure_import",
+      "kind": "structure_import",
+      "target": {
+        "data": [
+          "d",
+          "modelData"
+        ],
+        "functions": [
+          "fy"
+        ],
+        "pdfs": [
+          "model"
+        ]
+      }
+    },
+    {
+      "comparison": {
+        "rule": "|evaluated - expected| <= atol + rtol * |expected|",
+        "type": "pointwise_comp"
+      },
+      "expected": [
+        8066.55559587379,
+        2033.277797936942,
+        0.0,
+        1966.722202063058,
+        7933.444404126116
+      ],
+      "id": "twice_delta_nll_scan",
+      "kind": "twice_delta_nll_scan",
+      "reference_point": {
+        "a0": -0.5,
+        "a1": -0.5,
+        "sigma": 0.5,
+        "x": 0.0,
+        "y": 0.0
+      },
+      "scan_parameters": [
+        "a0"
+      ],
+      "scan_points": [
+        [
+          -1.5
+        ],
+        [
+          -1.0
+        ],
+        [
+          -0.5
+        ],
+        [
+          0.0
+        ],
+        [
+          0.5
+        ]
+      ],
+      "target": {
+        "data": "modelData",
+        "pdf": "model"
+      },
+      "tolerance": {
+        "atol": 1e-07,
+        "rtol": 1e-08
+      }
+    }
+  ],
+  "schema_version": 1,
+  "test_id": "rf303_conditional"
+}

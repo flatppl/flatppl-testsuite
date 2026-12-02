@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "id": "static_integrity",
+      "kind": "static_integrity"
+    },
+    {
+      "id": "structure_import",
+      "kind": "structure_import",
+      "target": {
+        "data": [
+          "McfData",
+          "MfData"
+        ],
+        "functions": [
+          "psif"
+        ],
+        "pdfs": [
+          "Mcf",
+          "Mf",
+          "Rpsi",
+          "Tpsi"
+        ]
+      }
+    },
+    {
+      "comparison": {
+        "rule": "|evaluated - expected| <= atol + rtol * |expected|",
+        "type": "pointwise_comp"
+      },
+      "expected": [
+        118.93645376183031,
+        29.301025420525093,
+        0.0,
+        28.73253220473407,
+        108.03306498816937
+      ],
+      "id": "twice_delta_nll_scan",
+      "kind": "twice_delta_nll_scan",
+      "reference_point": {
+        "cpsi": 0.0,
+        "gbias": 0.2,
+        "greso": 0.3,
+        "psi": 1.57079634
+      },
+      "scan_parameters": [
+        "gbias"
+      ],
+      "scan_points": [
+        [
+          0.0
+        ],
+        [
+          0.1
+        ],
+        [
+          0.2
+        ],
+        [
+          0.3
+        ],
+        [
+          0.4
+        ]
+      ],
+      "target": {
+        "data": "MfData",
+        "pdf": "Mf"
+      },
+      "tolerance": {
+        "atol": 1e-07,
+        "rtol": 1e-08
+      }
+    }
+  ],
+  "schema_version": 1,
+  "test_id": "rf210_angularconv"
+}
