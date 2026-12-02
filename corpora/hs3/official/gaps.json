@@ -1,14 +1,13 @@
 {
   "rf103_interprfuncs/twice_delta_nll_scan": {
-    "diagnostic": "(diff=",
     "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
   },
   "rf208_convolution_fft3/structure_import": {
-    "diagnostic": "unsupported HS3 distribution type: fft_convolution_dist",
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
     "reason": "FFT convolution is unsupported"
   },
   "rf208_convolution_fft3/twice_delta_nll_scan": {
-    "diagnostic": "unsupported HS3 distribution type: fft_convolution_dist",
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
     "reason": "FFT convolution is unsupported"
   },
   "rf209_anaconv/structure_import": {
@@ -16,27 +15,23 @@
     "reason": "the upstream RooFit xfail fixture contains an invalid FlatPPL binding name"
   },
   "rf210_angularconv/structure_import": {
-    "diagnostic": "unsupported HS3 distribution type: fft_convolution_dist",
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
     "reason": "FFT convolution is unsupported"
   },
   "rf210_angularconv/twice_delta_nll_scan": {
-    "diagnostic": "unsupported HS3 distribution type: fft_convolution_dist",
+    "diagnostic": "unimplemented HS3 construct: fft_convolution_dist requires FFT convolution with the exported grid and boundary convention",
     "reason": "FFT convolution is unsupported"
   },
   "rf301_composition/twice_delta_nll_scan": {
-    "diagnostic": "(diff=",
     "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
   },
   "rf302_utilfuncs/twice_delta_nll_scan": {
-    "diagnostic": "(diff=",
     "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
   },
   "rf309_ndimplot/twice_delta_nll_scan": {
-    "diagnostic": "(diff=",
     "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
   },
   "rf703_effpdfprod/twice_delta_nll_scan": {
-    "diagnostic": "(diff=",
     "reason": "numerical score differs from the frozen RooFit scan at the published tolerance"
   }
 }

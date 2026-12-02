@@ -63,6 +63,8 @@ def emit(
     target: str | None = None,
     restrict_enzyme_compatible: bool = True,
     numerical_integrals: bool = False,
+    integration_rtol: float | None = None,
+    integration_atol: float | None = None,
 ) -> str:
     """Emit StableHLO text for ``model_path`` in ``mode`` (logdensity|sample),
     with the entry symbol renamed to ``@main`` for ``hlo_call``."""
@@ -71,7 +73,9 @@ def emit(
         + (["--dtype", dtype] if dtype is not None else [])
         + (["--target", target] if target is not None else [])
         + ([] if restrict_enzyme_compatible else ["--restrict-enzyme-compatible=false"])
-        + (["--numerical-integrals"] if numerical_integrals else []),
+        + (["--numerical-integrals"] if numerical_integrals else [])
+        + (["--integration-rtol", str(integration_rtol)] if integration_rtol is not None else [])
+        + (["--integration-atol", str(integration_atol)] if integration_atol is not None else []),
         capture_output=True, text=True,
     )
     if proc.returncode == 3:

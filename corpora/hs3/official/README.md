@@ -10,9 +10,10 @@ at the published reference point and pointwise tolerance. Scans needing numerica
 normalization run in the existing f64 StableHLO CPU gate. The remaining scans
 use the determinizer and JS scorer. Both gates read the fixtures locally.
 
-`gaps.json` records the affected checks for unsupported FFT convolution, the
-upstream `rf209` structural case and published scans that differ from the
-numerical results. Each expected failure is tied to its observed diagnostic.
+`gaps.json` records the known gaps. The FFT convolution and `rf209` structural
+checks require their specific diagnostics. The scans affected by RooFit's
+quadrature must agree pointwise with independent SciPy quadrature before the
+test can report an expected mismatch with the published scan.
 
 ```sh
 pixi run python -m pytest tests/core/test_hs3_official.py -m 'not stablehlo_only'
