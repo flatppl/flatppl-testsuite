@@ -1,0 +1,8 @@
+%%%
+An iid ContinuedPoisson law with a log link, iid(hep.ContinuedPoisson(exp(eta)), 4). The sufficient-statistics reduction scores it as S eta - n exp(eta) - sum lgamma(y + 1),
+with S the count total. Once exp(eta) overflows (f32: eta > 88.72) the exact log density is below the f32
+range and rounds to -inf; at eta = +inf the rate is infinite, S eta - n exp(eta) is inf - inf, and the log density is -inf.
+%%%
+flatppl_compat = "0.1"
+hep = standard_module("particle-physics", "0.1")
+eta = elementof(reals)

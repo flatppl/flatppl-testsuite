@@ -1,0 +1,57 @@
+{
+  "test_type": "gradient",
+  "engines": [
+    "stablehlo"
+  ],
+  "inputs": [
+    "x"
+  ],
+  "points": [
+    {
+      "x": 800.0
+    },
+    {
+      "x": -800.0
+    },
+    {
+      "x": 40.0
+    },
+    {
+      "x": -40.0
+    },
+    {
+      "x": 0.0
+    },
+    {
+      "x": 1.0
+    }
+  ],
+  "oracle": "mpmath at 60 digits, rounded to f64; derivatives exact at 60 digits, rounded to f64.",
+  "grad_params": [
+    "x"
+  ],
+  "expected_grad": [
+    {
+      "x": 1.0
+    },
+    {
+      "x": 0.0
+    },
+    {
+      "x": 1.0
+    },
+    {
+      "x": 4.248354255291589e-18
+    },
+    {
+      "x": 0.5
+    },
+    {
+      "x": 0.7310585786300049
+    }
+  ],
+  "tolerance": {
+    "grad_atol": 1e-07,
+    "grad_rtol": 1e-05
+  }
+}

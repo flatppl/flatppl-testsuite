@@ -1,0 +1,74 @@
+{
+  "test_type": "logdensity",
+  "engines": [
+    "js",
+    "det-js",
+    "stablehlo"
+  ],
+  "inputs": [
+    "x",
+    "case_id"
+  ],
+  "points": [
+    {
+      "x": 800.0,
+      "case_id": 0
+    },
+    {
+      "x": -800.0,
+      "case_id": 0
+    },
+    {
+      "x": 40.0,
+      "case_id": 0
+    },
+    {
+      "x": -40.0,
+      "case_id": 0
+    },
+    {
+      "x": 1e-300,
+      "case_id": 0
+    },
+    {
+      "x": -1e-300,
+      "case_id": 0
+    },
+    {
+      "x": 0.0,
+      "case_id": 0
+    },
+    {
+      "x": 1.0,
+      "case_id": 0
+    },
+    {
+      "x": 0.0,
+      "case_id": 1
+    },
+    {
+      "x": 0.0,
+      "case_id": 2
+    }
+  ],
+  "oracle": "mpmath at 60 digits, rounded to f64; derivatives exact at 60 digits, rounded to f64.",
+  "expected": [
+    800.0,
+    0.0,
+    40.0,
+    4.248354255291589e-18,
+    0.6931471805599453,
+    0.6931471805599453,
+    0.6931471805599453,
+    1.3132616875182228,
+    "inf",
+    0.0
+  ],
+  "tolerance": {
+    "atol": 1e-15,
+    "rtol": 4e-16
+  },
+  "precisions": [
+    "f64"
+  ]
+}

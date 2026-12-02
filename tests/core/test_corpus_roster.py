@@ -34,13 +34,13 @@ EXPECTED_COUNTS = {
     "posteriordb": 118,
     "pyhf": 173,
     "pyhf-rejects": 29,
-    "regression": 15,
+    "regression": 27,
     "sample": 2,
     "stablehlo": 97,
     "stablehlo-gradient": 59,
     "stablehlo-sample": 42,
 }
-EXPECTED_TOTAL = 744
+EXPECTED_TOTAL = 756
 
 # corpus -> the engine set EVERY dir in it must declare.
 #
@@ -173,11 +173,18 @@ ENGINE_OVERRIDES = {
     # f32 is a StableHLO precision only.
     "regression/glm_link_overflow_poisson_f32": {"stablehlo"},
     "regression/glm_link_overflow_cpoisson_f32": {"stablehlo"},
+    "regression/reduced_overflow_iid_poisson_f32": {"stablehlo"},
+    "regression/reduced_overflow_iid_cpoisson_f32": {"stablehlo"},
+    "regression/reduced_overflow_gather_poisson_f32": {"stablehlo"},
+    # Reverse derivatives run on StableHLO only.
+    "regression/logspace_log1mexp_gradients": {"stablehlo"},
+    "regression/logspace_softplus_gradients": {"stablehlo"},
+    "regression/logspace_logaddexp_gradients": {"stablehlo"},
 }
 
 # Total (dir, engine) pairs the harness must collect -- the number that actually
 # determines how many cases run.
-EXPECTED_CASES = 1038
+EXPECTED_CASES = 1062
 
 # The rosters whose individual membership the legacy gates pinned by name.
 EXPECTED_EXAMPLES = {
