@@ -463,12 +463,17 @@ def executor_available() -> bool:
 def binary_supports_stablehlo() -> bool:
     """True if the configured binary exposes the (feature-gated) `stablehlo`
     subcommand."""
+    return binary_supports("stablehlo")
+
+
+def binary_supports(verb: str) -> bool:
+    """True if the configured binary exposes the feature-gated subcommand `verb`."""
     b = flatppl_bin()
     if not b.exists():
         return False
     try:
         proc = subprocess.run(
-            [str(b), "stablehlo", "--help"], capture_output=True, text=True
+            [str(b), verb, "--help"], capture_output=True, text=True
         )
     except OSError:
         return False

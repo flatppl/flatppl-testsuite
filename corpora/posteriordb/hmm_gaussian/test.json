@@ -2,7 +2,8 @@
   "test_type": "logdensity",
   "engines": [
     "det-js",
-    "stablehlo"
+    "stablehlo",
+    "stablehlo-source"
   ],
   "model": "model.flatppl",
   "binding": "Pi_post",
@@ -252,5 +253,14 @@
       -3208.5606747297925
     ],
     "log_density_offset": 2.772588722239781
+  },
+  "stablehlo-source": {
+    "test_type": "gradient",
+    "grad_params": [
+      "p_pi1",
+      "p_A",
+      "p_mu",
+      "p_sigma"
+    ]
   }
 }

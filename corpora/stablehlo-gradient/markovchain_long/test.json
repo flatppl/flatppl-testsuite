@@ -1,7 +1,8 @@
 {
   "test_type": "gradient",
   "engines": [
-    "stablehlo"
+    "stablehlo",
+    "stablehlo-source"
   ],
   "inputs": [
     "drift",

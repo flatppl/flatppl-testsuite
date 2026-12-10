@@ -1,7 +1,8 @@
 {
   "test_type": "gradient",
   "engines": [
-    "stablehlo"
+    "stablehlo",
+    "stablehlo-source"
   ],
   "model": "model.flatppl",
   "inputs": [
@@ -58,5 +59,15 @@
       "omega_vol_v": 0.0006922376596235914,
       "log_noise_v": 0.16863097077336855
     }
-  ]
+  ],
+  "stablehlo-source": {
+    "size_checks": [
+      {
+        "params": [
+          "u_data",
+          "choice_data"
+        ]
+      }
+    ]
+  }
 }
