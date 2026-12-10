@@ -34,18 +34,6 @@ model_channel1_expected[.col] := rowstack([model_channel1_signal_expected, model
 model_channel1_model = functionof(hepphys.ContinuedPoisson.(model_channel1_expected))
 % Observation likelihood term for channel "model_channel1".
 model_channel1_likelihood = likelihoodof(model_channel1_model, model_channel1_observed)
-% Auxiliary Gaussian constraint on the nuisance parameter.
-syst1_constraint = functionof(Normal(mu = syst1, sigma = 1.0))
-% Constraint likelihood term (observed at 0).
-syst1_constraint_likelihood = likelihoodof(syst1_constraint, 0.0)
-% Auxiliary Gaussian constraint on the nuisance parameter.
-syst2_constraint = functionof(Normal(mu = syst2, sigma = 1.0))
-% Constraint likelihood term (observed at 0).
-syst2_constraint_likelihood = likelihoodof(syst2_constraint, 0.0)
-% Auxiliary Gaussian constraint on the nuisance parameter.
-syst3_constraint = functionof(Normal(mu = syst3, sigma = 1.0))
-% Constraint likelihood term (observed at 0).
-syst3_constraint_likelihood = likelihoodof(syst3_constraint, 0.0)
 % Effective event counts: the Poisson constraint's observed aux data.
 mcstat_tau = [400.0, 100.0]
 % Auxiliary Poisson (MC-stat) constraint on the nuisance parameter.
