@@ -179,11 +179,24 @@ ENGINE_OVERRIDES = {
     "regression/logspace_log1mexp_gradients": {"stablehlo"},
     "regression/logspace_softplus_gradients": {"stablehlo"},
     "regression/logspace_logaddexp_gradients": {"stablehlo"},
+    # Source derivatives against the frozen independent gradients.
+    **{f"posteriordb/{name}": {"det-js", "stablehlo", "stablehlo-source"} for name in (
+        "arma11", "garch11", "hmm_example", "hmm_drive_0",
+        "bball_drive_event_1-hmm_drive_1", "hmm_gaussian", "dogs", "dogs_log",
+        "dogs_hierarchical", "ecdc0401-covid19imperial_v2", "Mb_model",
+        "science_irt-grsm_latent_reg_irt", "timssAusTwn_irt-gpcm_latent_reg_irt",
+    )},
+    **{f"stablehlo-gradient/{name}": {"stablehlo", "stablehlo-source"} for name in (
+        "hgf_binary_2level", "hgf_binary_3level", "markovchain_long",
+        "kscan_mvnormal_long", "broadcast_cumulative_body_2x5",
+        "broadcast_cumulative_body_6x12", "broadcast_cumulative_dotted_2x5",
+        "broadcast_cumulative_dotted_6x12", "broadcast_integer_count_4x24",
+    )},
 }
 
 # Total (dir, engine) pairs the harness must collect -- the number that actually
 # determines how many cases run.
-EXPECTED_CASES = 1068
+EXPECTED_CASES = 1090
 
 # The rosters whose individual membership the legacy gates pinned by name.
 EXPECTED_EXAMPLES = {

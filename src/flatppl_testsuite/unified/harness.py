@@ -12,7 +12,7 @@ from flatppl_testsuite.config import CONFIG
 from flatppl_testsuite.scoring.result import CheckResult, UNSCOREABLE
 from flatppl_testsuite.unified.loader import TestSpec, load_test, merged_body
 from flatppl_testsuite.unified.runners import (
-    convert_detjs, gradient_stablehlo, logdensity_detjs, logdensity_js, logdensity_stablehlo,
+    convert_detjs, gradient_source, gradient_stablehlo, logdensity_detjs, logdensity_js, logdensity_stablehlo,
     logdensity_stan, sample_detjs, sample_stablehlo,
 )
 
@@ -21,6 +21,7 @@ _RUNNERS = {
     ("logdensity", "stablehlo"): logdensity_stablehlo.run,
     ("sample", "stablehlo"): sample_stablehlo.run,
     ("gradient", "stablehlo"): gradient_stablehlo.run,
+    ("gradient", "stablehlo-source"): gradient_source.run,
     ("logdensity", "det-js"): logdensity_detjs.run,
     ("logdensity", "js"): logdensity_js.run,
     ("logdensity", "stan"): logdensity_stan.run,

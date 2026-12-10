@@ -2,7 +2,8 @@
   "test_type": "logdensity",
   "engines": [
     "det-js",
-    "stablehlo"
+    "stablehlo",
+    "stablehlo-source"
   ],
   "model": "model.flatppl",
   "binding": "Pi_post",
@@ -413,5 +414,46 @@
       -1048.8486631507221
     ],
     "log_density_offset": 1.3862943611198906
+  },
+  "stablehlo-source": {
+    "test_type": "gradient",
+    "grad_params": [
+      "p_alpha_hier",
+      "p_kappa",
+      "p_y",
+      "p_phi",
+      "p_tau",
+      "p_ifr_noise",
+      "p_mu"
+    ],
+    "size_checks": [
+      {
+        "params": [
+          "N2"
+        ],
+        "modes": [
+          "gradient"
+        ],
+        "note": "Scales 3 and 4 refuse in all three checks: `filter` keeps a data-dependent number of elements."
+      },
+      {
+        "params": [
+          "N2"
+        ],
+        "modes": [
+          "jvp"
+        ],
+        "target": "gpu"
+      },
+      {
+        "params": [
+          "N2"
+        ],
+        "modes": [
+          "jvp"
+        ],
+        "xfail": "CPU jvp grows by one tree-sum level per doubling"
+      }
+    ]
   }
 }

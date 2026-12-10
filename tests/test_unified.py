@@ -37,8 +37,10 @@ _CASE_IDS = [f"{d.relative_to(_CORPORA)}::{engine}" for d, engine in _CASES]
 # stablehlo_only` to scope that env to its own 76 cases instead of
 # re-running every det-js case too (see pixi.toml's stablehlo `unified`
 # task). Other engines get no mark and stay out of the stablehlo-only selection.
+# `stablehlo-source` executes in the same env, so it shares the mark.
+_STABLEHLO_ENGINES = {"stablehlo", "stablehlo-source"}
 _CASE_PARAMS = [
-    pytest.param(d, engine, marks=pytest.mark.stablehlo_only if engine == "stablehlo" else ())
+    pytest.param(d, engine, marks=pytest.mark.stablehlo_only if engine in _STABLEHLO_ENGINES else ())
     for d, engine in _CASES
 ]
 
@@ -55,6 +57,9 @@ _CASE_PARAMS = [
 _REQUIRED_ENGINES = {
     e.strip() for e in os.environ.get("FLATPPL_REQUIRE_ENGINES", "").split(",") if e.strip()
 }
+# The source rows share the env and the binary, so a run that requires stablehlo must not skip them.
+if "stablehlo" in _REQUIRED_ENGINES:
+    _REQUIRED_ENGINES.add("stablehlo-source")
 
 
 def _unavailable(engine: str, reason: str) -> None:
@@ -72,7 +77,7 @@ def _gate_engine(engine: str) -> None:
     case is about to run -- so a det-js-only case (base pixi env, no
     jax/enzyme installed at all) never touches the stablehlo import, and vice
     versa."""
-    if engine == "stablehlo":
+    if engine in _STABLEHLO_ENGINES:
         for mod in ("jax", "enzyme_ad"):
             try:
                 importlib.import_module(mod)
@@ -87,6 +92,11 @@ def _gate_engine(engine: str) -> None:
             _unavailable(
                 engine,
                 "FLATPPL_BIN must point at a `flatppl` built with the `stablehlo` feature",
+            )
+        if engine == "stablehlo-source" and not ex.binary_supports("autodiff"):
+            _unavailable(
+                engine,
+                "FLATPPL_BIN must point at a `flatppl` built with the `autodiff` feature",
             )
     elif engine == "stan":
         try:
