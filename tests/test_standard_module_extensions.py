@@ -24,9 +24,9 @@ def test_spline_values_integrals_and_roughness(tmp_path, precision, tol):
         's = standard_module("splines", "0.1")\n'
         'x = external(reals)\ny = external(cartpow(reals, 4))\n'
         'knots = [0., .3, 1.1, 2.]\nt = [0., 0., 0., .7, 2., 2., 2.]\n'
-        'inputs = (x, y)\noutputs = (s.interp_linear(x, knots, y), '
-        's.interp_cubic(x, knots, y), s.interp_pchip(x, knots, y), '
-        's.bspline_basis(x, t, 2), s.bspline_derivative(x, t, 2), '
+        'inputs = (x, y)\noutputs = (s.interp_linear(x, knots, y, "constant"), '
+        's.interp_cubic(x, knots, y, "constant"), s.interp_pchip(x, knots, y, "constant"), '
+        's.bspline_basis(x, t, 2), s.bspline_derivative(x, t, 2, 1), '
         's.bspline_integral(.2, 1.8, t, 2), s.bspline_penalty(t, 2, 1))\n', precision)
     jax, jnp, _ = ex._jax()
     dtype = np.float32 if precision == "f32" else np.float64
@@ -106,10 +106,10 @@ def test_factor_solves_hermitian_spectrum_and_shared_rank_cutoff(tmp_path, preci
         'e = standard_module("ext-linear-algebra", "0.1")\n'
         'A = external(cartpow(reals, [2, 2]))\nB = external(cartpow(reals, [2, 2]))\n'
         'L = lower_cholesky(A)\nf = e.eigh(A)\ninputs = (A, B)\n'
-        'outputs = (e.solve_triangular(L, B), e.cholesky_solve(L, B), '
+        'outputs = (e.solve_triangular(L, B, true, false), e.cholesky_solve(L, B), '
         'e.lu_solve(e.lu(A), B), f.values, f.vectors, e.eigvalsh(A), '
-        'e.pinv(A = A, rtol = .2), e.rank(A = A, rtol = .2), '
-        'e.lstsq(A = A, b = B, rtol = .2), e.cond(A))\n', precision)
+        'e.pinv(A = A, rtol = .2, atol = 0.), e.rank(A = A, rtol = .2, atol = 0.), '
+        'e.lstsq(A = A, b = B, rtol = .2, atol = 0.), e.cond(A))\n', precision)
     jax, jnp, _ = ex._jax()
     dtype = np.float32 if precision == "f32" else np.float64
     a = np.array([[4., 1.], [1., 1.]], dtype=dtype)
@@ -199,7 +199,7 @@ def test_zero_cutoff_preserves_tiny_singular_vector_phase(tmp_path, precision, t
     source = _emit(tmp_path,
         'e = standard_module("ext-linear-algebra", "0.1")\n'
         'A = external(cartpow(reals, [2, 2]))\ninputs = A\n'
-        'outputs = (e.rank(A, 0.), e.pinv(A, 0.), e.lstsq(A, eye(2), 0.))\n', precision)
+        'outputs = (e.rank(A, 0., 0.), e.pinv(A, 0., 0.), e.lstsq(A, eye(2), 0., 0.))\n', precision)
     jax, jnp, _ = ex._jax()
     dtype = jnp.float32 if precision == "f32" else jnp.float64
     rank, inverse, solution = ex.expect_valid(jax.jit(ex.call_with_status(source))(
@@ -214,7 +214,7 @@ def test_zero_authored_rank_keeps_a_separate_runtime_status_slot(tmp_path):
     source = _emit(tmp_path,
         'e = standard_module("ext-linear-algebra", "0.1")\n'
         'zero = lengthof(filter(fn(_ > 2), [1]))\nt = external(reals)\n'
-        'inputs = t\noutputs = e.rank(fill(t, [zero, zero]))\n')
+        'inputs = t\noutputs = e.rank(fill(t, [zero, zero]), -1., 0.)\n')
     jax, jnp, _ = ex._jax()
     values = ex.expect_valid(jax.jit(ex.call_with_status(source))(jnp.asarray(1.)))
     assert len(values) == 1
@@ -228,9 +228,9 @@ def test_correlated_tiny_singular_modes_do_not_underflow(tmp_path, precision, ti
     source = _emit(tmp_path,
         'e = standard_module("ext-linear-algebra", "0.1")\n'
         'Ar = external(cartpow(reals, [3, 3]))\nAi = external(cartpow(reals, [3, 3]))\n'
-        'A = complex.(Ar, Ai)\nP = e.pinv(A, 0.)\nX = e.lstsq(A, eye(3), 0.)\n'
+        'A = complex.(Ar, Ai)\nP = e.pinv(A, 0., 0.)\nX = e.lstsq(A, eye(3), 0., 0.)\n'
         'inputs = (Ar, Ai)\noutputs = (real.(P), imag.(P), real.(X), imag.(X), '
-        'e.cond(A), e.rank(A, 0.), e.rank(A))\n', precision)
+        'e.cond(A), e.rank(A, 0., 0.), e.rank(A, -1., 0.))\n', precision)
     jax, jnp, _ = ex._jax()
     dtype = jnp.float32 if precision == "f32" else jnp.float64
     z = 1 + 1j if complex_input else 1
