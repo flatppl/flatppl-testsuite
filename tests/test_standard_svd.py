@@ -21,10 +21,10 @@ def test_complex_svd_and_minimum_norm_solutions(tmp_path, shape, precision, tol)
         f"Ar = external(cartpow(reals, [{m}, {n}]))\n"
         f"Ai = external(cartpow(reals, [{m}, {n}]))\n"
         f"br = external(cartpow(reals, {m}))\nbi = external(cartpow(reals, {m}))\n"
-        "A = complex.(Ar, Ai)\nb = complex.(br, bi)\nf = e.svd(A)\nx = e.lstsq(A, b)\n"
+        "A = complex.(Ar, Ai)\nb = complex.(br, bi)\nf = e.svd(A)\nx = e.lstsq(A, b, -1., 0.)\n"
         "inputs = (Ar, Ai, br, bi)\n"
         "outputs = (real.(f.U), imag.(f.U), f.S, real.(f.V), imag.(f.V), "
-        "real.(x), imag.(x), e.rank(A))\n"
+        "real.(x), imag.(x), e.rank(A, -1., 0.))\n"
     )
     source = ex.emit(query, "logdensity", dtype=precision)
     jax, jnp, _ = ex._jax()
@@ -65,7 +65,7 @@ def test_integer_svd_and_least_squares_promote_fractional_results(tmp_path):
     query.write_text(
         'e = standard_module("ext-linear-algebra", "0.1")\n'
         "A = external(cartpow(integers, [3, 2]))\nb = external(cartpow(integers, 3))\n"
-        "f = e.svd(A)\ninputs = (A, b)\noutputs = (f.U, f.S, f.V, e.lstsq(A, b))\n"
+        "f = e.svd(A)\ninputs = (A, b)\noutputs = (f.U, f.S, f.V, e.lstsq(A, b, -1., 0.))\n"
     )
     source = ex.emit(query, "logdensity", dtype="f64")
     jax, jnp, _ = ex._jax()
@@ -85,7 +85,7 @@ def test_rank_reports_numerical_failure_instead_of_returning_zero(tmp_path):
     query = tmp_path / "rank.flatppl"
     query.write_text(
         'e = standard_module("ext-linear-algebra", "0.1")\n'
-        "A = external(cartpow(reals, [2, 2]))\ninputs = A\noutputs = e.rank(A)\n"
+        "A = external(cartpow(reals, [2, 2]))\ninputs = A\noutputs = e.rank(A, -1., 0.)\n"
     )
     source = ex.emit(query, "logdensity", dtype="f64")
     assert ex.value(source, [np.eye(2).tolist()]) == 2
@@ -106,13 +106,13 @@ def test_empty_svd_rank_and_least_squares_from_data_derived_shapes(
     rows, cols = str(m) if m else "zero", str(n) if n else "zero"
     query = tmp_path / "svd-empty.flatppl"
     inputs = "A = complex.(Ar, Ar)\nb = complex.(br, br)\n" if complex_input else "A = Ar\nb = br\n"
-    outputs = ("real.(f.U), imag.(f.U), f.S, real.(f.V), imag.(f.V), real.(x), imag.(x), e.rank(A)"
-               if complex_input else "f.U, f.S, f.V, x, e.rank(A)")
+    outputs = ("real.(f.U), imag.(f.U), f.S, real.(f.V), imag.(f.V), real.(x), imag.(x), e.rank(A, -1., 0.)"
+               if complex_input else "f.U, f.S, f.V, x, e.rank(A, -1., 0.)")
     query.write_text(
         'e = standard_module("ext-linear-algebra", "0.1")\n'
         "zero = lengthof(filter(fn(_ > 2), [1]))\nt = external(reals)\n"
         f"Ar = fill(t, [{rows}, {cols}])\nbr = fill(t, {rows})\n"
-        + inputs + f"f = e.svd(A)\nx = e.lstsq(A, b)\ninputs = t\noutputs = ({outputs})\n"
+        + inputs + f"f = e.svd(A)\nx = e.lstsq(A, b, -1., 0.)\ninputs = t\noutputs = ({outputs})\n"
     )
     source = ex.emit(query, "logdensity", dtype=precision)
     jax, jnp, _ = ex._jax()
