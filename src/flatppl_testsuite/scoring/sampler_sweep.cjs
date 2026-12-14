@@ -142,7 +142,9 @@ async function main() {
       const errs = (proc.diagnostics || []).filter((d) => d.severity === 'error');
       if (errs.length) throw new Error('static diagnostic: ' + errs.map((d) => d.message).join(' | '));
 
-      const built = orchestrator.buildDerivations(proc.bindings);
+      const built = orchestrator.buildDerivations(proc.linkedBindings, {
+        moduleRegistry: proc.linkedModuleRegistry,
+      });
       const cache = new Map();
       const ctx = {
         derivations: built.derivations,
@@ -152,7 +154,7 @@ async function main() {
         rootKey: seed,
         rootSeed: seed,
         marginalizationCount: 64,
-        moduleRegistry: proc.loweredModule && proc.loweredModule.moduleRegistry,
+        moduleRegistry: proc.linkedModuleRegistry,
         getMeasure: (name) => {
           if (cache.has(name)) return cache.get(name);
           const m = materialiser.materialiseMeasure(name, ctx);
