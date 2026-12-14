@@ -209,9 +209,11 @@ async function scoreOne(engine, src, binding, w, vectorSize) {
     if (d.severity === 'error') throw new Error('diagnostic: ' + d.message);
   }
 
-  const built = engine.orchestrator.buildDerivations(proc.bindings);
+  const built = engine.orchestrator.buildDerivations(proc.linkedBindings, {
+    moduleRegistry: proc.linkedModuleRegistry,
+  });
   refuseFreeDraw(built, binding, binding);
-  const ctx = makeCtx(engine, built, proc.loweredModule && proc.loweredModule.moduleRegistry, w);
+  const ctx = makeCtx(engine, built, proc.linkedModuleRegistry, w);
 
   const measure = await ctx.getMeasure(binding).catch((e) => {
     throw withBuildDiagnostics(e, built);
@@ -304,8 +306,10 @@ async function sampleSweep(engine, { model, n, bindings, base }) {
         throw new SweepError('diagnostic at seed ' + i + ': ' + d.message);
       }
     }
-    const built = engine.orchestrator.buildDerivations(proc.bindings);
-    const ctx = makeCtx(engine, built, proc.loweredModule && proc.loweredModule.moduleRegistry, w);
+    const built = engine.orchestrator.buildDerivations(proc.linkedBindings, {
+      moduleRegistry: proc.linkedModuleRegistry,
+    });
+    const ctx = makeCtx(engine, built, proc.linkedModuleRegistry, w);
 
     const row = {};
     for (const binding of bindings) {
