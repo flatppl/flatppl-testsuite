@@ -136,3 +136,127 @@ def test_airy_preserves_the_derivative_at_zero(tmp_path):
         expected, derivative, _, _ = special.airy(point)
         assert ex.value(source, [point]) == pytest.approx(expected, rel=2e-11)
         assert ex.gradient(source, [point], [0])[0] == pytest.approx(derivative, rel=2e-10)
+
+
+@pytest.mark.stablehlo_only
+@pytest.mark.parametrize("precision,tol", [("f32", 1e-4), ("f64", 3e-10)])
+def test_special_function_order_derivatives(tmp_path, precision, tol):
+    _gate_engine("stablehlo")
+    query = tmp_path / "order.flatppl"
+    query.write_text(
+        's = standard_module("special-functions", "0.1")\n'
+        "v = external(reals)\nz = external(reals)\nx = ifelse(iszero(z), 1.0, abs(z))\n"
+        "j = s.bessel_j_grad_v(v, z)\ni = s.bessel_i_grad_v(z=z, v=v)\n"
+        "inputs = (v, z)\noutputs = (real(j), imag(j), real(i), imag(i), "
+        "s.bessel_y_grad_v(v, x), s.bessel_k_grad_v(v, x), s.airy_grad_x(z))\n"
+    )
+    source = ex.emit(query, "logdensity", dtype=precision)
+    jax, jnp, _ = ex._jax()
+    evaluate = jax.jit(ex.call_with_status(source))
+    dtype = np.float32 if precision == "f32" else np.float64
+
+    # DLMF 10.15 and 10.38 at zero order. Other orders use mpmath.diff
+    # (60 digits), before continuation through arg(z) = +π.
+    cases = [
+        (0, 40, np.pi/2*special.y0(40), -np.pi/2*special.j0(40), -special.k0(40), 0),
+        (50, 30, -2.292627851628866e-8, -418714.24092022564,
+         -0.00018838289832938676, 75.01866534717898),
+        (64, 100, 0.0718761982476937, -0.034601711299149334,
+         -1.4213104598937795e33, 1.0767674283890386e-36),
+    ]
+    if precision == "f64":
+        cases.append((.5, 100, -0.1077326549913698, 0.06325980127988879,
+                      -5.389100207187728e39, 2.319670693091453e-47))
+    for v, z, j, y, i, k in cases:
+        got = ex.expect_valid(evaluate(jnp.asarray(v, dtype), jnp.asarray(z, dtype)))
+        expected = [j, 0., i, 0., y, k, special.airy(z)[1]]
+        np.testing.assert_allclose(got, np.asarray(expected, dtype), rtol=tol, atol=0)
+    # At a negative integer order the phase is real, but its slope is imaginary.
+    got = ex.expect_valid(evaluate(jnp.asarray(-2., dtype), jnp.asarray(-1.3, dtype)))
+    np.testing.assert_allclose(got[:4], [-3.3125890668134863, np.pi*special.jv(2, 1.3),
+                                       -1.363527448421627, np.pi*special.iv(2, 1.3)], rtol=tol)
+    assert got[-1] == pytest.approx(special.airy(-1.3)[1], rel=tol)
+    at_zero = ex.expect_valid(evaluate(jnp.asarray(2., dtype), jnp.asarray(0., dtype)))
+    np.testing.assert_array_equal(at_zero[:4], np.zeros(4))
+    assert at_zero[-1] == pytest.approx(special.airy(0.)[1], rel=tol)
+
+
+@pytest.mark.stablehlo_only
+@pytest.mark.parametrize("precision,tol", [("f32", 1e-4), ("f64", 2e-10)])
+def test_special_function_shape_derivatives(tmp_path, precision, tol):
+    _gate_engine("stablehlo")
+    query = tmp_path / "shapes.flatppl"
+    query.write_text(
+        's = standard_module("special-functions", "0.1")\n'
+        "a = external(posreals)\nb = external(posreals)\nx = external(nonnegreals)\n"
+        "p = external(unitinterval)\ninputs = (a, b, x, p)\n"
+        "outputs = (s.gammainc_grad_a(a, x), s.betainc_grad_a(a, b, p), "
+        "s.betainc_grad_b(x=p, b=b, a=a), s.erfcx_grad_x(x))\n"
+    )
+    source = ex.emit(query, "logdensity", dtype=precision)
+    jax, jnp, _ = ex._jax()
+    evaluate = jax.jit(ex.call_with_status(source))
+    dtype = np.float32 if precision == "f32" else np.float64
+
+    def slopes(*point):
+        result = evaluate(*(jnp.asarray(t, dtype) for t in point))
+        return np.asarray(ex.expect_valid(result))
+
+    # I_p(a,1) = p^a and I_p(1,b) = 1 - (1-p)^b.
+    p = .25
+    np.testing.assert_allclose(slopes(1, 1, 1, p), [
+        -special.exp1(1) - np.euler_gamma / np.e, p*np.log(p), -(1-p)*np.log1p(-p),
+        2*special.erfcx(1) - 2/np.sqrt(np.pi),
+    ], rtol=tol)
+    np.testing.assert_allclose(slopes(2, 3, 0, 0), [0, 0, 0, -2/np.sqrt(np.pi)], rtol=tol)
+    np.testing.assert_array_equal(slopes(2, 3, np.inf, 1)[:3], np.zeros(3))
+    # mpmath.diff, 60 digits. The small second slope needs a relative check.
+    np.testing.assert_allclose(slopes(1e-20, 2, 1., .1)[1:3],
+                               [-1.4025850929940456, 5.474918116567916e-21], rtol=tol)
+    assert slopes(.5, 1, 1.01, .5)[0] == pytest.approx(-.385782064451132, rel=tol)
+    assert slopes(2, 3, 50, .5)[3] == pytest.approx(-.00022554056313532387, rel=tol)
+    if precision == "f64":
+        np.testing.assert_allclose(slopes(750, .2, 750, .998)[1:3],
+                                   [-7.027329511121969e-5, .15372803062198056], rtol=tol)
+        np.testing.assert_allclose(slopes(15, 2, 1e-17, .1)[0], -3.2030114632656225e-266, rtol=tol)
+
+
+@pytest.mark.stablehlo_only
+def test_source_gradient_of_special_functions(tmp_path):
+    from flatppl_testsuite.unified.runners import gradient_source as ad
+
+    _gate_engine("stablehlo-source")
+    # At v=0 the derivative of imag(I_v(-z)) is π I_0(z). Keeping the
+    # derivative of the phase is essential even when the value is real.
+    source = ad.derivative(tmp_path, (
+        's = standard_module("special-functions", "0.1")\n'
+        "v = external(reals)\na = external(posreals)\nb = external(posreals)\n"
+        "x = external(reals)\ninputs = (v, a, b, x)\n"
+        "outputs = real(s.bessel_j(v, -1.3)) + imag(s.bessel_i(v, -1.3)) "
+        "+ s.bessel_y(v, 1.3) + s.bessel_k(v, 1.3) + s.gammainc(a, 1.) "
+        "+ s.betainc(a, b, .25) + s.erfcx(x) + s.airy(x)\n"
+    ), "gradient", ["v", "a", "b", "x"])
+    _, dv, da, db, dx = ad.execute(source, [0., 1., 1., 0.])
+    np.testing.assert_allclose([dv, da, db, dx], [
+        np.pi * ((special.y0(1.3) - special.j0(1.3))/2 + special.i0(1.3)),
+        .25*np.log(.25) - special.exp1(1) - np.euler_gamma / np.e,
+        -.75*np.log(.75), special.airy(0.)[1] - 2/np.sqrt(np.pi),
+    ], rtol=2e-10)
+
+
+@pytest.mark.stablehlo_only
+def test_bessel_order_derivative_broadcast_across_methods(tmp_path):
+    _gate_engine("stablehlo")
+    query = tmp_path / "orders.flatppl"
+    query.write_text(
+        's = standard_module("special-functions", "0.1")\n'
+        "x = external(cartpow(reals, 2))\ninputs = x\n"
+        "outputs = real.(s.bessel_j_grad_v.(0.5, x))\n"
+    )
+    source = ex.emit(query, "logdensity", dtype="f64")
+    jax, jnp, _ = ex._jax()
+    # The second lane uses the large-argument expansion. Its frequency
+    # must stay out of the first lane's quadrature budget.
+    x = jnp.asarray([-12., -10000.])
+    (slopes,) = ex.expect_valid(jax.jit(ex.call_with_status(source))(x))
+    np.testing.assert_allclose(slopes, -np.pi*special.jv(.5, -np.asarray(x)), rtol=2e-10)
