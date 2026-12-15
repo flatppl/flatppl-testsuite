@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "hs3_version": "0.3",
+    "packages": [{"name": "ROOT", "version": "6.42.00"}]
+  },
+  "distributions": [
+    {"name": "response", "type": "gaussian_dist", "x": "reading", "mean": "signal", "sigma": 1}
+  ],
+  "data": [
+    {"name": "readings", "type": "unbinned", "axes": [{"name": "reading", "min": 0, "max": 4}], "entries": [[0.25]]},
+    {"name": "signals", "type": "unbinned", "axes": [{"name": "signal", "min": -1, "max": 2}], "entries": [[1.5]]}
+  ],
+  "domains": [
+    {
+      "name": "default_domain", "type": "product_domain",
+      "axes": [{"name": "reading", "min": 0, "max": 4}, {"name": "signal", "min": -1, "max": 2}]
+    }
+  ],
+  "parameter_points": [
+    {
+      "name": "default_values",
+      "parameters": [{"name": "reading", "value": 0.25}, {"name": "signal", "value": 1.5}]
+    }
+  ],
+  "likelihoods": [
+    {"name": "given_reading", "distributions": ["response"], "data": ["readings"]},
+    {"name": "given_signal", "distributions": ["response"], "data": ["signals"]}
+  ],
+  "analyses": [
+    {
+      "name": "fit_signal", "likelihood": "given_reading",
+      "domains": ["default_domain"], "parameters_of_interest": ["signal"], "init": "default_values"
+    },
+    {
+      "name": "fit_reading", "likelihood": "given_signal",
+      "domains": ["default_domain"], "parameters_of_interest": ["reading"], "init": "default_values"
+    }
+  ]
+}

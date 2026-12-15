@@ -30,7 +30,7 @@ EXPECTED_COUNTS = {
     "examples": 24,
     "formula": 90,
     "fragment": 53,
-    "hs3": 18,
+    "hs3": 19,
     "posteriordb": 118,
     "pyhf": 173,
     "pyhf-rejects": 29,
@@ -40,7 +40,7 @@ EXPECTED_COUNTS = {
     "stablehlo-gradient": 59,
     "stablehlo-sample": 42,
 }
-EXPECTED_TOTAL = 762
+EXPECTED_TOTAL = 763
 
 # corpus -> the engine set EVERY dir in it must declare.
 #
@@ -196,7 +196,7 @@ ENGINE_OVERRIDES = {
 
 # Total (dir, engine) pairs the harness must collect -- the number that actually
 # determines how many cases run.
-EXPECTED_CASES = 1090
+EXPECTED_CASES = 1091
 
 # The rosters whose individual membership the legacy gates pinned by name.
 EXPECTED_EXAMPLES = {
@@ -222,7 +222,8 @@ EXPECTED_HS3 = {
     "fixtures/rf301_composition", "fixtures/rf302_utilfuncs",
     "fixtures/rf303_conditional", "fixtures/rf305_condcorrprod",
     "v03/bounded_gaussian", "v03/conditional_gaussian", "v03/named_histfactory",
-    "v03/root_histfactory", "v03/shared_constraint", "v03/weighted_channels",
+    "v03/response_gaussian", "v03/root_histfactory", "v03/shared_constraint",
+    "v03/weighted_channels",
 }
 # The pyhf corpus is the whole audit matrix, so its roster is pinned by GROUP
 # rather than by 167 literal names: the groups are what a reviewer can check,
