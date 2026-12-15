@@ -9,11 +9,12 @@ recomputes the frozen values from the closed-form oracle in each `test.py`.
 | `bounded_gaussian` | The observation range changes the Gaussian normalizer as the mean varies. |
 | `conditional_gaussian` | Each event's covariate changes the Normal mean and its finite-range normalizer. Both det-JS and StableHLO check the three-event likelihood. |
 | `named_histfactory` | Two likelihoods share one HistFactory distribution and use different counts. Both use the modifier's declared `mu` parameter. |
+| `response_gaussian` | Two fits observe opposite arguments of one RooGaussian. The reading ranges from 0 to 4 and the signal from −1 to 2. Each fit normalizes over its own observed axis. |
 | `root_histfactory` | A ROOT export contains an array of continuous-Poisson auxiliary constraints. The scan varies the signal strength and the two independent MC-stat parameters. |
 | `shared_constraint` | Combined datasets match by key and axes by name. A shared array component with the same observation contributes once in the union and twice across separate likelihood pairings. |
 | `weighted_channels` | Non-integer weights scale event log densities and their sum supplies one extended count. An empty extended channel contributes its zero-count term. An omitted channel contributes no term. The workspace also observes an inline Poisson zero and declares a pure model. |
 
-`bounded_gaussian`, `named_histfactory` and `root_histfactory` use absolute
+`bounded_gaussian`, `named_histfactory`, `response_gaussian` and `root_histfactory` use absolute
 RooFit scores, including the Poisson normalization. In `root_histfactory` the
 global observables are explicitly passed to RooFit so it normalizes each
 constraint over its observed variate. At the scan

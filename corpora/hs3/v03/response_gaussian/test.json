@@ -1,0 +1,25 @@
+{
+  "test_type": "convert",
+  "engines": ["det-js"],
+  "fixture_kind": "hs3_points",
+  "checks": [
+    {
+      "id": "given_reading",
+      "kind": "logpdf_points",
+      "binding": "given_reading",
+      "points": [{"signal": -1.0}, {"signal": 0.0}, {"signal": 1.5}, {"signal": 2.0}],
+      "expected": [0.14083491856373498, -0.2569780081548413, -1.624368624806645, -2.4036206209122826],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0},
+      "roofit": {"pdf": "response", "data": "readings"}
+    },
+    {
+      "id": "given_signal",
+      "kind": "logpdf_points",
+      "binding": "given_signal",
+      "points": [{"reading": 0.0}, {"reading": 0.25}, {"reading": 2.0}, {"reading": 4.0}],
+      "expected": [-1.84377223888021, -1.5427052207018328, -0.3480879055592514, -0.2607415994472455],
+      "tolerance": {"atol": 1e-10, "rtol": 0.0},
+      "roofit": {"pdf": "response", "data": "signals"}
+    }
+  ]
+}
