@@ -11,15 +11,15 @@ model_channel1_signal_nominal = [20.0, 10.0]
 model_channel1_background1_nominal = [100.0, 0.0]
 model_channel1_background2_nominal = [0.0, 100.0]
 model_channel1_signal_expected = mul.(
-  model_channel1_signal_nominal .* normsys_interp_poly6_exp_singles[1],
+  model_channel1_signal_nominal .* normsys_interp_poly6_exp_products[1],
   mu,
 )
 model_channel1_background1_expected = mul.(
-  model_channel1_background1_nominal .* normsys_interp_poly6_exp_singles[2],
+  model_channel1_background1_nominal .* normsys_interp_poly6_exp_products[2],
   mcstat,
 )
 model_channel1_background2_expected = mul.(
-  model_channel1_background2_nominal .* normsys_interp_poly6_exp_singles[3],
+  model_channel1_background2_nominal .* normsys_interp_poly6_exp_products[3],
   mcstat,
 )
 % Total expected counts per bin (sum over samples).
@@ -31,15 +31,25 @@ model_channel1_likelihood = likelihoodof(model_channel1_model, model_channel1_ob
 mcstat_tau = [400.0, 100.0]
 mcstat_constraint = functionof(hepphys.ContinuedPoisson.(mcstat .* mcstat_tau))
 mcstat_constraint_likelihood = likelihoodof(mcstat_constraint, mcstat_tau)
-% Normalization factors, one padded row per modifier run, then single factors.
+% Normalization factors, one padded row per modifier run.
 normsys_interp_poly6_exp_lanes = hepphys.interp_poly6_exp.(
   [0.95, 0.95, 0.95],
   1.0,
   [1.05, 1.05, 1.05],
   [syst1, syst2, syst3],
 )
-% Normalization factors that no run multiplies with another.
-normsys_interp_poly6_exp_singles = normsys_interp_poly6_exp_lanes[[1, 2, 3]]
+% Products of normalization factor rows of one width class.
+normsys_interp_poly6_exp_products_1 = aggregate(
+  prod,
+  [.row],
+  array(normsys_interp_poly6_exp_lanes, [3, 1], [1, 2])[.row, .col],
+)
+% Products of normalization factor rows, one per modifier run.
+normsys_interp_poly6_exp_products = [
+  normsys_interp_poly6_exp_products_1[1],
+  normsys_interp_poly6_exp_products_1[2],
+  normsys_interp_poly6_exp_products_1[3],
+]
 % Independent auxiliary measurements evaluated as one tensor block.
 normal_constraints_likelihood = likelihoodof(
   functionof(Normal.(cat([syst1], [syst2], [syst3]), cat([1.0], [1.0], [1.0]))),
