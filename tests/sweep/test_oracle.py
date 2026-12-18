@@ -10,18 +10,17 @@ from scipy import integrate, stats
 
 from flatppl_testsuite.scoring.compare import compare_scalar
 from flatppl_testsuite.sweep.oracle import (
-    _MANIFOLD_SAFE_FORWARDS,
     OracleUnsupported,
+    _fixed_coordinates,
     _frozen,
     _interval,
-    _support_is_manifold,
     simplex_chart_to_hausdorff_offset,
     true_logpdf,
 )
 from flatppl_testsuite.sweep.space import (
     VECTOR_BASES,
     VECTOR_INNER,
-    VECTOR_SUPPORT_IS_MANIFOLD,
+    VECTOR_FIXED_COORDINATES,
     Base,
     Probe,
     Wrap,
@@ -630,14 +629,14 @@ def test_the_mvnormal_base_matches_scipy_and_its_closed_form():
 
 
 def test_every_vector_base_declares_its_support_geometry():
-    """`oracle._support_is_manifold` requires a declaration rather than defaulting,
-    so a new vector base with a manifold support cannot silently take the
+    """`oracle._fixed_coordinates` requires a declaration rather than defaulting,
+    so a new vector base with a lower-dimensional support cannot silently take the
     ambient-Jacobian reading. Assert the two sets are equal so the failure lands here,
     at the roster, and not at whichever probe happens to run first."""
-    assert set(VECTOR_SUPPORT_IS_MANIFOLD) == {b.kind for b in VECTOR_BASES}, (
-        "space.VECTOR_SUPPORT_IS_MANIFOLD and VECTOR_BASES have drifted — every "
-        "vector base must declare whether its support is a lower-dimensional "
-        "manifold before the oracle will value a pushforward of it")
+    assert set(VECTOR_FIXED_COORDINATES) == {b.kind for b in VECTOR_BASES}, (
+        "space.VECTOR_FIXED_COORDINATES and VECTOR_BASES have drifted — every "
+        "vector base must declare which coordinates its support fixes before the "
+        "oracle will value a pushforward of it")
 
 
 def test_an_undeclared_support_geometry_raises_rather_than_assuming_flat():
@@ -645,7 +644,7 @@ def test_an_undeclared_support_geometry_raises_rather_than_assuming_flat():
     loudly; the old allowlist would have given it the ambient-Jacobian reading."""
     undeclared = Base("vonmisesfisher", ((1.0, 0.0, 0.0), 2.0))
     with pytest.raises(OracleUnsupported, match="support geometry"):
-        _support_is_manifold(undeclared)
+        _fixed_coordinates(undeclared)
 
 
 def test_a_zero_cell_is_inside_sec08s_dirichlet_support():
@@ -731,16 +730,18 @@ def test_a_vector_pushfwd_neg_is_volume_preserving_cell_wise():
     assert pushed == pytest.approx(bare, abs=1e-12)
 
 
-def test_a_vector_pushfwd_over_a_manifold_support_withholds_a_value():
-    """`pushfwd(exp, Dirichlet)` has no density (see
-    `oracle._MANIFOLD_SAFE_FORWARDS`): `exp`'s image of the simplex is curved, so it
-    is singular against ambient Lebesgue and is not one of §06's affine embedded
-    sets (§06 "Singular laws"). The ambient R^3 Jacobian, the 2-D Hausdorff element
-    and the (y1, y2) chart give 1.0, 0.6816 and 0.5 for its volume term. The oracle
-    withholds, and the determiniser refuses."""
-    y = [math.exp(c) for c in (0.2, 0.3, 0.5)]
-    with pytest.raises(OracleUnsupported):
-        true_logpdf(_probe(_DIRICHLET, Wrap("pushfwd", ("exp",)), y))
+def test_a_vector_pushfwd_over_the_simplex_sums_the_free_coordinates_only():
+    """An elementwise registry map keeps `Lebesgue(stdsimplex(n))`'s reference on
+    the same free coordinates of the image, the first n-1 entries. So
+    `pushfwd(exp, Dirichlet)` at y = exp(0.2, 0.3, 0.5) is §08's density at the
+    preimage minus log y_1 + log y_2 = 0.5. The ambient R^3 Jacobian would subtract
+    1.0, all three cells."""
+    x = (0.2, 0.3, 0.5)
+    y = [math.exp(c) for c in x]
+    want = _lgamma_dirichlet((2.0, 3.0, 4.0), x) - (0.2 + 0.3)
+    got = true_logpdf(_probe(_DIRICHLET, Wrap("pushfwd", ("exp",)), y))
+    assert got == pytest.approx(want, abs=1e-12)
+    assert got == pytest.approx(1.522871190191443, abs=1e-12)
 
 
 def test_a_vector_pushfwd_over_a_counting_reference_takes_no_volume_term():
@@ -792,12 +793,14 @@ def test_every_vector_measure_carries_the_mass_the_algebra_requires(base, wrap):
     "A sign error in a per-cell volume term cannot survive the mass invariant" is
     FALSE for the shapes it reaches: each has a log-volume that is identically
     zero (`pushfwd(neg)`'s per-cell term is 0; `pushfwd(exp, Multinomial)` is
-    counting-referenced so takes no term; `pushfwd(exp, Dirichlet)` has no density), and
-    a sign error on 0 is invisible. What these rows DO establish is that the inverse
-    map is applied at all — a missing inversion evaluates Dirichlet off the simplex
-    and gives -inf. The per-cell log-volume MAGNITUDE is checked on the MvNormal
-    base instead, whose `exp` row has a nonzero volume (Σ log y = 0.5) pinned
-    against scipy (`test_the_mvnormal_base_matches_scipy_and_its_closed_form`).
+    counting-referenced so takes no term), and a sign error on 0 is invisible. What
+    these rows DO establish is that the inverse map is applied at all — a missing
+    inversion evaluates Dirichlet off the simplex and gives -inf.
+    `pushfwd(exp, Dirichlet)` is the exception: its log-volume is nonzero, and the
+    integrand carries the chart Jacobian y_1 y_2 of the free coordinates, so a sign
+    error or an ambient Jacobian there moves the mass off 1. The MvNormal `exp` row
+    (Σ log y = 0.5) is pinned against scipy instead
+    (`test_the_mvnormal_base_matches_scipy_and_its_closed_form`).
 
     The mass invariant is also blind to the `log sqrt(n)` reference-measure question
     on the Dirichlet base: it integrates against the same chart §08's formula
@@ -807,17 +810,15 @@ def test_every_vector_measure_carries_the_mass_the_algebra_requires(base, wrap):
     if wrap.kind == "truncate":
         pytest.skip("the oracle withholds a value for this shape, so there is "
                     "no density to integrate (see the test above)")
-    if (VECTOR_SUPPORT_IS_MANIFOLD[base.kind] and wrap.kind == "pushfwd"
-            and wrap.args[0] not in _MANIFOLD_SAFE_FORWARDS):
-        pytest.skip("a non-affine map of a simplex law has no density to integrate "
-                    "(test_a_vector_pushfwd_over_a_manifold_support_withholds_a_value)")
     if base.kind == "mvnormal":
         pytest.skip("a mass check over R^3 by quadrature is too slow for the suite; "
                     "the MvNormal rows are pinned against scipy and a closed form "
                     "(test_the_mvnormal_base_matches_scipy_and_its_closed_form)")
 
-    fwd = {"exp": math.exp, "neg": lambda x: -x}.get(
-        wrap.args[0] if wrap.kind == "pushfwd" else None, lambda x: x)
+    op = wrap.args[0] if wrap.kind == "pushfwd" else None
+    fwd = {"exp": math.exp, "neg": lambda x: -x}.get(op, lambda x: x)
+    # |f'(x)| per cell: the chart Jacobian of the first n-1 (free) coordinates.
+    dfwd = {"exp": math.exp}.get(op, lambda x: 1.0)
 
     def at(point):
         return true_logpdf(_probe(base, wrap, list(point)))
@@ -836,7 +837,7 @@ def test_every_vector_measure_carries_the_mass_the_algebra_requires(base, wrap):
         x3 = 1.0 - x1 - x2
         if x3 <= 0.0:
             return 0.0
-        return math.exp(at([fwd(c) for c in (x1, x2, x3)]))
+        return math.exp(at([fwd(c) for c in (x1, x2, x3)])) * dfwd(x1) * dfwd(x2)
 
     mass, err = integrate.dblquad(density, 0.0, 1.0, lambda x1: 0.0,
                                   lambda x1: 1.0 - x1, epsabs=1e-11, epsrel=1e-11)

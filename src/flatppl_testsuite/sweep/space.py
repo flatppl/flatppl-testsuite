@@ -220,46 +220,46 @@ VECTOR_INNER = {
     "mvnormal": (0.4, -0.1, 0.2),
 }
 
-# Whether each vector base's SUPPORT is a lower-dimensional manifold of the variate
-# space, which decides whether a pushforward's volume element is well defined
-# (`oracle._MANIFOLD_SAFE_FORWARDS`).
+# How many entries of each vector base's variate its SUPPORT fixes, which decides
+# the free coordinates a pushforward's volume element is summed over.
+# `Lebesgue(stdsimplex(n))` and `Lebesgue(zerosum(n))` are the coordinate Lebesgue
+# measure of the first n-1 entries: the sum constraint fixes the last. An
+# elementwise map from the function registry keeps that reference on the same free
+# coordinates of the image, so its log-volume is the sum of the scalar log-volumes
+# over the first n-1 cells.
 #
 # **Every `VECTOR_BASES` member must appear here, and
 # `test_oracle.test_every_vector_base_declares_its_support_geometry` asserts the two
 # sets are equal.** The declaration is mandatory rather than an allowlist with a
-# permissive default: a new manifold-support base (`LKJ`, a von Mises-Fisher) that
+# permissive default: a new lower-dimensional base (`LKJ`, a von Mises-Fisher) that
 # someone forgot to declare would otherwise silently take the ambient-Jacobian
 # reading and produce a wrong number, which is the one failure mode this module is
 # built to prevent. Absent = loud `OracleUnsupported`, never "probably flat".
-VECTOR_SUPPORT_IS_MANIFOLD = {
+VECTOR_FIXED_COORDINATES = {
     # §08: support `stdsimplex(n)`, an (n-1)-manifold inside `cartpow(reals, n)`.
-    "dirichlet": True,
-    # §08: support {x in N_0^k : sum x_i = n}. A counting reference (§08 gives the
-    # density w.r.t. `iid(Counting(integers), k)`), which a bijection does not
-    # distort whatever shape the support has, so the manifold question never arises.
-    "multinomial": False,
+    "dirichlet": 1,
+    # §08: support {x in N_0^k : sum x_i = n}. The sum fixes one entry, but the
+    # reference is counting (§08 gives the density w.r.t.
+    # `iid(Counting(integers), k)`), which a bijection does not distort, so no
+    # volume term is summed at all.
+    "multinomial": 1,
     # §08: support `cartpow(reals, n)`, full-dimensional.
-    "mvnormal": False,
+    "mvnormal": 0,
 }
 
 # The curated wrap list. Four entries, each for a stated reason:
 #
 # * `identity`   — the bare vector base density, the row every other member is
 #                  read against.
-# * `pushfwd(neg)` — the only elementwise pushforward in the family whose volume
-#                  element is unambiguous over BOTH supports (see
-#                  `oracle._MANIFOLD_SAFE_FORWARDS`), so it is the one that
-#                  oracle-checks the vector change-of-variables end to end.
+# * `pushfwd(neg)` — volume-preserving over every support, so it oracle-checks
+#                  the vector change-of-variables with a log-volume of 0.
 # * `pushfwd(exp)` — written `fn(exp.(_))` over a vector, since `exp` takes a
 #                  scalar (`render._SCALAR_DOMAIN`). Over `Multinomial` it reaches
 #                  the image gate and the lattice snap and is oracle-checked. Over
-#                  `Dirichlet` the image of the simplex is a curved surface, which
-#                  is singular against ambient Lebesgue and is not one of §06's
-#                  affine embedded sets, so the law has no density (§06 "Singular
-#                  laws"). The determiniser refuses and the oracle withholds: a
-#                  conformant refusal (`table._spec_justified`). Over `MvNormal` it
-#                  reaches the `in cartpow(posreals, n)` image gate and carries the
-#                  family's one nonzero cell-wise volume, −Σ log y.
+#                  `Dirichlet` the volume is the sum of `log y_i` over the n-1 free
+#                  coordinates (`VECTOR_FIXED_COORDINATES`). Over `MvNormal` it
+#                  reaches the `in cartpow(posreals, n)` image gate and sums
+#                  `log y_i` over every cell.
 # * `truncate`   — a SCALAR `interval` against a vector variate: the set-kind
 #                  mismatch the determiniser refuses. A conformant refusal, not a
 #                  capability gap (`table._spec_justified`).
@@ -296,10 +296,9 @@ VECTOR_SPELLINGS = ["direct", "stochastic_node"]
 #   AGAINST. Generating it would add a `LOWERS` row with `oracle = None`, which no
 #   gate compares, i.e. a row that looks covered and is not. **This category is
 #   now EMPTY too.** It held `dirichlet + pushfwd(exp)`, which the engine scored
-#   with an ambient-R^3 Jacobian. By §03 and §06 a law on `stdsimplex(n)` keeps
-#   a density only under a uniform affine map: `exp`'s image of the simplex is
-#   curved, so the law has no density (§06 "Singular laws"). The determiniser
-#   refuses it, and the shape is generated as a conformant refusal row.
+#   with an ambient-R^3 Jacobian. The image of a law on `stdsimplex(n)` under an
+#   elementwise registry map is referenced to the coordinate Lebesgue measure of
+#   the first n-1 entries, so the shape is generated with an oracle value.
 #
 # Each reason records what this harness OBSERVES, because that is what a human
 # triaging it will grep for.

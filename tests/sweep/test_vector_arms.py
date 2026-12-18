@@ -15,11 +15,10 @@ the failing-when-fixed crash pins fired as designed, and the two
 `multinomial + pushfwd` shapes are back in the generated family with real
 verdict-table rows checked against §08's pmf.
 
-No hold-out remains. `dirichlet + pushfwd(exp)` was held out while no §06 rule
-said which measure its number was a density against. By §03 and §06 a law
-on `stdsimplex(n)` keeps a density only under a uniform affine map. `exp`'s image
-of the simplex is curved, so the law has no density, the determiniser refuses,
-and the shape is a generated row with a conformant refusal. The
+No hold-out remains. `dirichlet + pushfwd(exp)` was held out while no rule said
+which measure its number was a density against. An elementwise registry map keeps
+`Lebesgue(stdsimplex(n))`'s reference on the same free coordinates of the image,
+the first n-1 entries, so the shape is a generated row with an oracle value. The
 `in cartpow(posreals, n)` image gate is probed through the full-dimensional
 `MvNormal` base instead: Multinomial's support tightens `exp`'s image to `ge(1.0)`.
 """
@@ -33,7 +32,7 @@ import pytest
 
 from flatppl_testsuite.config import CONFIG
 from flatppl_testsuite.sweep.classify import Outcome, classify
-from flatppl_testsuite.sweep.oracle import OracleUnsupported, true_logpdf
+from flatppl_testsuite.sweep.oracle import true_logpdf
 from flatppl_testsuite.sweep.render import render
 from flatppl_testsuite.sweep.space import (
     VECTOR_BASES,
@@ -46,7 +45,6 @@ from flatppl_testsuite.sweep.space import (
     _vector_point_for,
     enumerate_vector_probes,
 )
-from flatppl_testsuite.sweep.table import _spec_justified
 
 pytestmark = pytest.mark.skipif(
     not CONFIG.flatppl_bin.exists(), reason="needs the flatppl binary"
@@ -125,8 +123,8 @@ def test_the_image_gate_fires_where_it_is_claimed(spelling):
     `cartpow(posreals, n)` and the membership gate fires. Multinomial's resolved
     support tightens exp's image to ge(y, 1.0), emitted as a minimum-reduce
     (determinizer 48899b0), so the `cartpow` spelling does not fire there.
-    Dirichlet's map has no density and refuses
-    (`test_a_non_affine_map_of_a_simplex_law_refuses`)."""
+    Dirichlet's row is valued in
+    `test_an_elementwise_map_of_a_simplex_law_sums_the_free_coordinates`."""
     text = _emitted(_probe("mvnormal", Wrap("pushfwd", ("exp",)), spelling))
     assert _cartpow_gate("mvnormal") in text, (
         f"mvnormal + pushfwd(exp) [{spelling}]: the cartpow membership gate did not "
@@ -147,8 +145,7 @@ def test_the_lattice_snap_fires_only_over_a_counting_reference(spelling):
     `iid(Counting(integers), k)`, and §06 line 28's counting measure is what puts a
     pushforward of it on the snap path. Dirichlet's Lebesgue reference must not
     reach it — that direction is what makes this assertion discriminating rather
-    than trivially true. The Dirichlet side uses `neg`, the one map of a simplex law
-    that keeps a density."""
+    than trivially true."""
     text = _emitted(_probe("multinomial", Wrap("pushfwd", ("exp",)), spelling))
     assert _ARM["lattice_snap"] in text, f"lattice snap absent:\n{text}"
     assert _ARM["broadcast_round"] in text, f"broadcast round absent:\n{text}"
@@ -261,48 +258,32 @@ def test_the_engine_gap_category_is_empty():
 
 
 # --------------------------------------------------------------------------
-# A non-affine map of a simplex law: no density
+# An elementwise map of a simplex law: free-coordinate volume
 # --------------------------------------------------------------------------
 
-# The determiniser's refusal for the image of a law on a lower-dimensional support.
-_NO_DENSITY = "the image of a law on a lower-dimensional support has no density"
-
-
-def _determinize(probe: Probe) -> subprocess.CompletedProcess:
-    with tempfile.TemporaryDirectory() as tmp:
-        model = Path(tmp) / "probe.flatppl"
-        model.write_text(render(probe).source)
-        return subprocess.run(
-            [str(CONFIG.flatppl_bin), "determinize", str(model),
-             "-o", str(Path(tmp) / "out.flatppl")],
-            capture_output=True, text=True,
-        )
+# log 3360 + log 0.2 + 2 log 0.3 + 3 log 0.5, the bare Dirichlet((2, 3, 4)) log
+# density at (0.2, 0.3, 0.5), minus log y_1 + log y_2 = 0.2 + 0.3.
+_DIRICHLET_EXP_LOGPDF = 1.522871190191443
 
 
 @pytest.mark.parametrize("spelling", VECTOR_SPELLINGS)
-def test_a_non_affine_map_of_a_simplex_law_refuses(spelling):
-    """`exp` maps `stdsimplex(n)` onto a curved surface. §06 gives `Lebesgue` on an
-    embedded set only for an affine one, and the curved image is singular against
-    ambient Lebesgue, so the law has no density (§06 "Singular laws"). The engine
-    used to score it as the bare law minus an ambient-R^3 Jacobian of 1.0, while the
-    Hausdorff element and the (y1, y2) chart give 0.6816 and 0.5 for the same term.
+def test_an_elementwise_map_of_a_simplex_law_sums_the_free_coordinates(spelling):
+    """`Lebesgue(stdsimplex(n))` is the coordinate measure of the first n-1 entries.
+    An elementwise registry map keeps that reference on the same free coordinates
+    of the image, so the log-volume of `fn(exp.(_))` sums `log y_i` over y_1 and
+    y_2 alone. An ambient R^3 Jacobian would subtract 1.0 instead of 0.5.
 
-    Four assertions: the determiniser refuses with the lower-dimensional text (exit 3,
-    a refusal rather than an inference error), the oracle withholds, the shape is in
-    the generated family, and its refusal row is conformant."""
+    Three assertions: the closed form, the oracle, and the determiniser's value."""
     probe = _probe("dirichlet", Wrap("pushfwd", ("exp",)), spelling)
-    proc = _determinize(probe)
-    assert proc.returncode == 3 and _NO_DENSITY in proc.stderr, (
-        f"dirichlet + pushfwd(exp) [{spelling}] no longer refuses as having no "
-        f"density: exit {proc.returncode}: {proc.stderr.strip()}")
-
-    with pytest.raises(OracleUnsupported, match="affine"):
-        true_logpdf(probe)
-
-    generated = {(p.base.kind, p.wraps[0]) for p in enumerate_vector_probes()}
-    assert ("dirichlet", Wrap("pushfwd", ("exp",))) in generated
-
-    assert _spec_justified(probe, Outcome.REFUSES) is True
+    closed = (math.log(3360.0) + math.log(0.2) + 2.0 * math.log(0.3)
+              + 3.0 * math.log(0.5) - (0.2 + 0.3))
+    assert closed == pytest.approx(_DIRICHLET_EXP_LOGPDF, abs=1e-12)
+    assert true_logpdf(probe) == pytest.approx(_DIRICHLET_EXP_LOGPDF, abs=1e-12)
+    verdict = classify(probe)
+    assert verdict.outcome == Outcome.LOWERS, (
+        f"dirichlet + pushfwd(exp) [{spelling}] does not score: "
+        f"{verdict.outcome} (marker={verdict.marker})")
+    assert verdict.value == pytest.approx(_DIRICHLET_EXP_LOGPDF, abs=1e-12)
 
 
 def test_no_shape_is_held_out():

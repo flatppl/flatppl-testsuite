@@ -12,8 +12,8 @@ That list is the module's scope, stated here rather than left to be discovered
 at runtime.
 
 The vector family (`space.VECTOR_BASES`) has its own fold, `_vector_logpdf`:
-the same rules applied cell-wise, with a non-affine `pushfwd` over a manifold
-support withheld, because that image has no density (`_MANIFOLD_SAFE_FORWARDS`).
+the same rules applied cell-wise, with a `pushfwd` log-volume summed over the
+support's free coordinates only (`_fixed_coordinates`).
 
 The shared-latent family (`space.SharedLatentProbe`) is not a fold at all:
 `_shared_latent_logpdf` assembles the multivariate normal the draw graph
@@ -39,7 +39,7 @@ from scipy import linalg, stats
 
 from flatppl_testsuite.sweep.space import (
     SHARED_LATENT_COMPOSITION,
-    VECTOR_SUPPORT_IS_MANIFOLD,
+    VECTOR_FIXED_COORDINATES,
     Base,
     LinearGaussianProbe,
     LiteralProbe,
@@ -290,50 +290,37 @@ def _dirichlet_logpdf(alpha: list[float], x: list[float]) -> float:
     return float(stats.dirichlet(alpha).logpdf(x))
 
 
-# Forward maps whose log-volume element is unambiguous over a support that is a
-# lower-dimensional MANIFOLD of the ambient variate space — `Dirichlet`'s
-# `stdsimplex(n)` (§08), which is an (n-1)-manifold inside `cartpow(reals, n)`.
-#
-# **Only a uniform affine map keeps a density, and of the maps this family
-# generates that is `neg` alone.** §06 gives `Lebesgue` on an embedded AFFINE set
-# such as `stdsimplex(n)` as the coordinate Lebesgue measure of its free
-# coordinates. A uniform scale `a` maps the simplex onto another affine set and
-# scales each free coordinate by `a`, so its volume term is `(n - 1) * log|a|`;
-# `neg` is `a = -1`, a log-volume of 0. `exp` maps the simplex onto a CURVED
-# surface. That image is singular against ambient Lebesgue and is not an affine
-# set, so `pushfwd(exp, Dirichlet)` has no density (§06 "Singular laws") and the
-# determiniser refuses it. The three volume terms one could write for it at
-# (e^0.2, e^0.3, e^0.5), 1.0 (ambient R^3 Jacobian), 0.6816 (2-D Hausdorff
-# element) and 0.5 (the (y_1, y_2) chart), differ by up to 0.5 in log-density,
-# which is why none of them is a density. The oracle withholds.
-_MANIFOLD_SAFE_FORWARDS = {"neg"}
+def _fixed_coordinates(base: Base) -> int:
+    """How many trailing entries of `base`'s variate its support fixes.
 
+    `Lebesgue(stdsimplex(n))` is the coordinate Lebesgue measure of the first n-1
+    entries (§03, §06 "Lebesgue"). An elementwise map from the function registry
+    keeps that reference on the same free coordinates of the image, so the
+    pushforward's log-volume is the sum of the scalar log-volumes over those
+    entries alone. Summing over every cell instead gives the ambient Jacobian,
+    which is a different number whenever the last cell's term is nonzero.
 
-def _support_is_manifold(base: Base) -> bool:
-    """Whether `base`'s support is a lower-dimensional manifold of the variate space.
-
-    Reads `space.VECTOR_SUPPORT_IS_MANIFOLD`, where every `VECTOR_BASES` member is
+    Reads `space.VECTOR_FIXED_COORDINATES`, where every `VECTOR_BASES` member is
     REQUIRED to declare its geometry, and raises `OracleUnsupported` for a base that
     has not. That direction is deliberate: an allowlist with a permissive default
-    would give a newly added manifold-support base (`LKJ`, a von Mises-Fisher) the
+    would give a newly added lower-dimensional base (`LKJ`, a von Mises-Fisher) the
     ambient-Jacobian reading and a silently wrong number. Absent means loud, never
     "probably flat". `test_oracle` asserts the declaration set equals the base set,
     so the failure lands at the roster and not at a probe.
     """
-    if base.kind not in VECTOR_SUPPORT_IS_MANIFOLD:
+    if base.kind not in VECTOR_FIXED_COORDINATES:
         raise OracleUnsupported(
             f"{base.kind} does not declare its support geometry in "
-            "space.VECTOR_SUPPORT_IS_MANIFOLD: a pushforward's volume element "
-            "cannot be derived without knowing whether the support is a "
-            "lower-dimensional manifold")
-    return VECTOR_SUPPORT_IS_MANIFOLD[base.kind]
+            "space.VECTOR_FIXED_COORDINATES: a pushforward's volume element "
+            "cannot be derived without knowing which coordinates are free")
+    return VECTOR_FIXED_COORDINATES[base.kind]
 
 
 def _vector_logpdf(probe: Probe) -> float:
     """`true_logpdf` for a `VECTOR_BASES` probe. Wraps peeled OUTERMOST FIRST, as
     in the scalar fold, and every map applied CELL-WISE — §06's elementwise
     pushforward is one scalar map per cell, so its log-volume is the SUM of the
-    per-cell terms.
+    per-cell terms over the support's free coordinates (`_fixed_coordinates`).
 
     **A discrete base accumulates NO log-volume, decided at the accumulation site
     rather than reset afterwards.** §08 gives `Multinomial`'s density w.r.t.
@@ -342,19 +329,19 @@ def _vector_logpdf(probe: Probe) -> float:
     below the accumulation is how a reader ends up unsure whether a Multinomial
     pushforward carries one.
 
-    **The one nonzero vector log-volume is `pushfwd(exp, MvNormal)`.** §08 gives
-    `MvNormal`'s support as `cartpow(reals, n)`, so its reference is
-    `Lebesgue(cartpow(reals, n))` and the per-cell terms sum to Σ log y. That row
-    discriminates a sign error or a per-cell/whole-vector confusion in the sum.
-    `pushfwd(neg)`'s per-cell term is identically 0, `pushfwd(exp, Multinomial)` is
-    counting-referenced so it takes no term at all, and `pushfwd(exp, Dirichlet)` has
-    no density.
+    **Two vector log-volumes are nonzero.** §08 gives `MvNormal`'s support as
+    `cartpow(reals, n)`, so `pushfwd(exp, MvNormal)` sums Σ log y over every cell.
+    `Dirichlet`'s support `stdsimplex(n)` leaves the first n-1 cells free, so
+    `pushfwd(exp, Dirichlet)` sums log y over those alone. Together they
+    discriminate a sign error, a per-cell/whole-vector confusion and an ambient
+    Jacobian on the simplex. `pushfwd(neg)`'s per-cell term is identically 0, and
+    `pushfwd(exp, Multinomial)` is counting-referenced so it takes no term at all.
     """
     x = list(probe.point)
     logv = 0.0
     # Read once, up front, so an undeclared base fails before any arithmetic.
     discrete = _is_discrete(probe.base)
-    manifold = _support_is_manifold(probe.base)
+    free = len(x) - _fixed_coordinates(probe.base)
 
     for i in range(len(probe.wraps) - 1, -1, -1):
         w = probe.wraps[i]
@@ -364,18 +351,12 @@ def _vector_logpdf(probe: Probe) -> float:
             op = w.args[0]
             if op not in _INVERSE:
                 raise OracleUnsupported(f"pushfwd {op}")
-            if manifold and op not in _MANIFOLD_SAFE_FORWARDS:
-                raise OracleUnsupported(
-                    f"pushfwd({op}, {probe.base.kind}): §06 scopes `Lebesgue` to "
-                    "lower-dimensional embedded AFFINE sets, and this forward's "
-                    "image of the support is not affine, so the image is singular "
-                    "and has no density (§06 \"Singular laws\")")
             if not all(_IN_FORWARD_IMAGE[op](c) for c in x):
                 return -math.inf      # some cell has no preimage
             if any(_PREIMAGE_OVERFLOWS.get(op, lambda _: False)(c) for c in x):
                 return -math.inf
             if not discrete:
-                logv += math.fsum(_LOGVOLUME_AT_PREIMAGE[op](c) for c in x)
+                logv += math.fsum(_LOGVOLUME_AT_PREIMAGE[op](c) for c in x[:free])
             x = [_INVERSE[op](c) for c in x]
         elif w.kind == "truncate":
             # A SCALAR truncation region over a VECTOR variate has no defined
