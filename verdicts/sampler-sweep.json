@@ -1,7 +1,7 @@
 {
  "metadata": {
-  "generated_at": "2026-12-28T13:14:10+00:00",
-  "engine_commit": "3ed9107a74c34d228de2e4b2faa1b3f12ef3bf43",
+  "generated_at": "2026-12-31T19:23:33+00:00",
+  "engine_commit": "1d15858f9dba2ea9ce6ce300d8aeaf6b3c256f39",
   "engine_resolved_by": "CONFIG default (sibling of the repo root)",
   "seed": 47710,
   "n_draws": 200000,
