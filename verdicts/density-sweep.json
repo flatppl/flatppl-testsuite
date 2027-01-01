@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "generated_at": "2026-12-31T19:23:43.487679+00:00",
-    "determinizer_commit": "78594ec83bf4c4401e028871f52ca77eee27924c",
-    "engine_commit": "1d15858f9dba2ea9ce6ce300d8aeaf6b3c256f39",
+    "generated_at": "2027-01-01T09:11:56.331576+00:00",
+    "determinizer_commit": "ccc329f465ce61e2c7b228b29756f0eeb7d08072",
+    "engine_commit": "064758bc11c215173ba19c91e9bb7b6c7eb20750",
     "probe_count": 889,
     "outcome_counts": {
       "LOWERS": 702,
