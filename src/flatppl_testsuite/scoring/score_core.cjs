@@ -105,9 +105,12 @@ function userName(name) {
 function freeDraws(built, name) {
   const found = [];
   const seen = new Set();
-  const walk = (ir, bound) => {
-    if (!ir || typeof ir !== 'object') return;
-    if (Array.isArray(ir)) { for (const x of ir) walk(x, bound); return; }
+  // The IR is a graph. A shared node can refer to a different draw
+  // inside a function, so each boundary needs its own visited set.
+  const walk = (ir, bound, visited = new WeakSet()) => {
+    if (!ir || typeof ir !== 'object' || visited.has(ir)) return;
+    visited.add(ir);
+    if (Array.isArray(ir)) { for (const x of ir) walk(x, bound, visited); return; }
     if (ir.kind === 'ref' && ir.ns === 'self' && !bound.has(ir.name)) { visit(ir.name); return; }
     if (ir.kind === 'call' && ir.op === 'lawof') return;
     if (ir.kind === 'call' && ir.op === 'draw') { found.push('__inline'); return; }
@@ -117,7 +120,7 @@ function freeDraws(built, name) {
       walk(ir.body, inner);
       return;
     }
-    for (const k in ir) if (k !== 'loc' && k !== 'meta') walk(ir[k], bound);
+    for (const k in ir) if (k !== 'loc' && k !== 'meta') walk(ir[k], bound, visited);
   };
   const visit = (n) => {
     if (seen.has(n)) return;

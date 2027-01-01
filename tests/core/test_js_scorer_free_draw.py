@@ -143,6 +143,20 @@ def test_a_boundary_input_is_not_a_free_draw(tmp_path):
     assert worker.score_js_file(_model(tmp_path, text), "M", "0.5") == pytest.approx(_logn(0.5, 0.2, 1.0), abs=1e-12)
 
 
+def test_shared_nodes_are_visited_once_per_boundary():
+    script = (
+        "const core = require(process.argv[1]);"
+        "const ref = { kind: 'ref', ns: 'self', name: 'z' };"
+        "const fn = { kind: 'call', op: 'functionof', body: ref,"
+        " paramSources: [{ kind: 'binding', name: 'z' }] };"
+        "const draw = { kind: 'call', op: 'draw' };"
+        "const bindings = new Map([['M', { ir: [fn, ref, draw, draw] }], ['z', { type: 'draw' }]]);"
+        "process.stdout.write(JSON.stringify(core.freeDraws({ bindings }, 'M')));"
+    )
+    out = subprocess.run([CONFIG.node_bin, "-e", script, str(_CORE)], capture_output=True, text=True, check=True)
+    assert json.loads(out.stdout) == ["z", "__inline"]
+
+
 def test_a_module_draw_is_named_as_written():
     script = (
         "const core = require(process.argv[1]);"
